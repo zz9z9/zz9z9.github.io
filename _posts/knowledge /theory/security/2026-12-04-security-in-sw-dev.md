@@ -135,26 +135,23 @@ trivy sbom   bom.json          # SBOM
 * **SBOM** : 빌드가 해석한 목록 그대로라 네트워크나 산출물 형태에 영향받지 않는다.
 
 
-## 3. 코드 취약점 점검 (SAST)
+## 3. 코드 취약점 점검 (SAST, Static Application Security Testing)
 
 ---
 
-> 직접 작성한 코드에서 취약한 패턴을 찾는다. 의존성 스캔이 깨끗해도 우리 코드의 결함은 남는다.
+> 직접 작성한 코드에서 취약한 패턴을 찾는다. <br>
+> Static(정적) : 프로그램을 실행하지 않고 소스 코드, 바이트코드, 바이너리를 분석
 
 ### CVE처럼 관리되는 목록이 있나
 
-* CVE는 배포된 제품의 특정 취약점 하나하나에 붙는 ID다. 사내 서비스 코드의 결함에는 보통 CVE를 발급하지 않는다.
+* CVE는 배포된 제품의 특정 취약점 하나하나에 붙는 ID다.
+  * 서비스 코드의 결함에는 보통 CVE를 발급하지 않는다.
 * 대신 결함의 **유형**을 분류한 [CWE](https://cwe.mitre.org/)가 있다. (예: `CWE-89` SQL 인젝션, `CWE-862` 인가 누락)
-* SAST 도구의 탐지 규칙은 CWE나 [OWASP Top 10](https://owasp.org/Top10/)에 매핑돼 있다. 찾아낸 결함은 각 도구의 이슈 목록이나 사내 트래커로 관리한다.
+* SAST 도구의 탐지 규칙은 CWE나 [OWASP Top 10](https://owasp.org/Top10/)에 매핑돼 있다.
 
 <!-- TODO: 실제 SAST 결과 하나 보여 주고 CWE 매핑 확인 -->
 
-### 점검 시점
-
-* **코드를 수정했을 때** : PR 변경분 스캔
-* **새 탐지 규칙이 추가됐을 때** : 기존 코드에서도 새로 잡히는 게 생긴다. SCA의 "새 CVE 공개"와 같은 구조라 전체 코드 정기 스캔으로 대응한다.
-
-### 대표 도구
+### 대표적인 SAST 도구
 
 <!-- TODO: 무료/상용 구분, Java 프로젝트로 실행해 보기 -->
 
@@ -241,7 +238,15 @@ trivy sbom   bom.json          # SBOM
 
 * 취약한 코드를 실제로 호출하는가 (도달 가능성)
 * 공격자가 입력을 넣을 수 있는 경로가 있는가 (외부 노출 여부)
-* 실제로 악용되고 있는가 ([EPSS](https://www.first.org/epss/), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog))
+* 실제로 악용되고 있는가 (EPSS, CISA KEV)
+
+| 지표 | 운영 주체 | 내용 |
+| --- | --- | --- |
+| [EPSS](https://www.first.org/epss/) (Exploit Prediction Scoring System) | FIRST (보안 사고 대응팀 국제 협의체) | 앞으로 30일 안에 해당 CVE가 실제 공격에 쓰일 확률(0~1). 관측된 공격 데이터를 바탕으로 매일 갱신된다. |
+| [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (Known Exploited Vulnerabilities) | 미국 CISA (사이버보안 및 인프라 보안청) | 실제 공격에 쓰인 것이 확인된 CVE 목록. 미국 연방기관은 등재된 취약점을 정해진 기한 안에 조치해야 한다. |
+
+* CVSS 점수가 취약점 자체의 심각도라면, EPSS는 악용될 가능성, KEV는 악용된 사실을 나타낸다.
+* CVSS가 높아도 EPSS가 낮고 KEV에 없으면 우선순위를 낮출 근거가 된다.
 
 ### 예외 처리 기록
 
@@ -250,17 +255,13 @@ trivy sbom   bom.json          # SBOM
 
 <!-- TODO: Dependency-Check suppression until 속성, Trivy VEX 적용 실제로 확인 -->
 
-## 8. 도입할 때 정할 것
+## 8. 실무 적용 흐름 예시
 
 ---
 
-> 처음부터 모든 결과로 빌드를 막으면 기존 결함 때문에 아무도 머지하지 못한다.
+![GitHub 기준 보안 점검 흐름: 로컬 PC, push, PR, 머지 게이트, 배포로 이어지는 변경 시점 점검과 상시 감시, 주기 점검, Security 탭, 취약점 선별로 이어지는 머지 이후 점검](../../../../assets/img/security-in-sw-dev-img1.png)
 
-* **차단 기준** : 기존 결함은 기준선(baseline)으로 두고 새로 생긴 것만 막는다. 심각도 기준을 정한다 (예: High 이상).
-* **담당과 기한** : 정기 스캔에서 나온 결과를 누가 언제까지 처리하는지 정한다.
-* **CI 파이프라인 자체** : 외부 Action 버전 고정, 토큰 권한 최소화
-
-<!-- TODO: CI 파이프라인 자체 보안을 별도 절로 뺄지 결정 -->
+<!-- TODO: 비공개 저장소는 CodeQL, Dependency Review, push protection, SARIF 업로드에 GitHub Advanced Security(Code Security, Secret Protection)가 필요한지 확인 후 명시 -->
 
 ## 참고 자료
 
