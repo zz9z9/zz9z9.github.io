@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en-US" mode="light" ><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="generator" content="Jekyll v4.4.1" /><meta property="og:title" content="Git 기초 (2) - 커밋, 브랜치, merge와 rebase" /><meta property="og:locale" content="en_US" /><meta name="description" content="글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다." /><meta name="twitter:description" property="og:description" content="글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다." /><link rel="canonical" href="https://zz9z9.github.io/posts/git-basic-2/" /><meta property="og:url" content="https://zz9z9.github.io/posts/git-basic-2/" /><meta property="og:site_name" content="zz9z9" /><meta property="og:type" content="article" /><meta property="article:published_time" content="2026-12-09T22:30:00+09:00" /><meta property="article:modified_time" content="2026-12-09T22:30:00+09:00" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="Git 기초 (2) - 커밋, 브랜치, merge와 rebase" /><meta name="twitter:site" content="@twitter_username" /> <script type="application/ld+json"> {"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-09T22:30:00+09:00","datePublished":"2026-12-09T22:30:00+09:00","description":"글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다.","headline":"Git 기초 (2) - 커밋, 브랜치, merge와 rebase","mainEntityOfPage":{"@type":"WebPage","@id":"https://zz9z9.github.io/posts/git-basic-2/"},"url":"https://zz9z9.github.io/posts/git-basic-2/"}</script><title>Git 기초 (2) - 커밋, 브랜치, merge와 rebase | zz9z9</title><link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicons/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicons/favicon-16x16.png"><link rel="manifest" href="/assets/img/favicons/site.webmanifest"><link rel="shortcut icon" href="/assets/img/favicons/favicon.ico"><meta name="apple-mobile-web-app-title" content="zz9z9"><meta name="application-name" content="zz9z9"><meta name="msapplication-TileColor" content="#da532c"><meta name="msapplication-config" content="/assets/img/favicons/browserconfig.xml"><meta name="theme-color" content="#ffffff"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://fonts.gstatic.com"><link rel="preconnect" href="https://www.google-analytics.com" crossorigin="use-credentials"><link rel="dns-prefetch" href="https://www.google-analytics.com"><link rel="preconnect" href="https://www.googletagmanager.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="dns-prefetch" href="https://cdn.jsdelivr.net"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.11.2/css/all.min.css"><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@1.0.1/dist/bootstrap-toc.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/magnific-popup@1.1.0/dist/magnific-popup.min.css"> <script src="https://cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script> <script defer src="https://cdn.jsdelivr.net/combine/npm/popper.js@1.15.0,npm/bootstrap@4/dist/js/bootstrap.min.js"></script> <script src="https://cdn.jsdelivr.net/combine/npm/lozad/dist/lozad.min.js,npm/magnific-popup@1/dist/jquery.magnific-popup.min.js"></script> <script defer src="/assets/js/dist/post.min.js"></script> <script defer src="/app.js"></script> <script defer src="https://www.googletagmanager.com/gtag/js?id=G-Q7PWLG5WYT"></script> <script> document.addEventListener("DOMContentLoaded", function(event) { window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-Q7PWLG5WYT'); }); </script><body data-spy="scroll" data-target="#toc" class="sidebar-collapsible sidebar-folded"><div id="sidebar" class="d-flex flex-column align-items-end"><div class="profile-wrapper text-center"><div id="avatar"> <a href="/" alt="avatar" class="mx-auto"> <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Soccerball.svg/1000px-Soccerball.svg.png" alt="avatar" onerror="this.style.display='none'"> </a></div><div class="site-title mt-3"> <a href="/">zz9z9</a></div><div class="site-subtitle font-italic">거창한 계획보다는, 꾸준한 실행을</div></div><ul class="w-100"><li class="nav-item"> <a href="/" class="nav-link"> <i class="fa-fw fas fa-home ml-xl-3 mr-xl-3 unloaded"></i> <span>HOME</span> </a><li class="nav-item"> <a href="/categories/" class="nav-link"> <i class="fa-fw fas fa-stream ml-xl-3 mr-xl-3 unloaded"></i> <span>CATEGORIES</span> </a><li class="nav-item"> <a href="/tags/" class="nav-link"> <i class="fa-fw fas fa-tags ml-xl-3 mr-xl-3 unloaded"></i> <span>TAGS</span> </a><li class="nav-item"> <a href="/archives/" class="nav-link"> <i class="fa-fw fas fa-archive ml-xl-3 mr-xl-3 unloaded"></i> <span>ARCHIVES</span> </a><li class="nav-item"> <a href="/about/" class="nav-link"> <i class="fa-fw fas fa-info ml-xl-3 mr-xl-3 unloaded"></i> <span>ABOUT</span> </a></ul><div class="sidebar-bottom mt-auto d-flex flex-wrap justify-content-center"> <a href="https://github.com/zz9z9" aria-label="github" target="_blank" rel="noopener"> <i class="fab fa-github-alt"></i> </a> <a href="https://twitter.com/twitter_username" aria-label="twitter" target="_blank" rel="noopener"> <i class="fab fa-twitter"></i> </a> <a href=" javascript:location.href = 'mailto:' + ['example','doamin.com'].join('@')" aria-label="email" > <i class="fas fa-envelope"></i> </a> <a href="/feed.xml" aria-label="rss" > <i class="fas fa-rss"></i> </a></div></div><button id="sidebar-toggle" type="button" aria-label="사이드바 열기/닫기" onclick="document.body.classList.toggle('sidebar-folded')"> <i class="fas fa-angle-right"></i> </button><div id="topbar-wrapper" class="row justify-content-center topbar-down"><div id="topbar" class="col-11 d-flex h-100 align-items-center justify-content-between"> <span id="breadcrumb"> <span> <a href="/"> Posts </a> </span> <span>Git 기초 (2) - 커밋, 브랜치, merge와 rebase</span> </span> <i id="sidebar-trigger" class="fas fa-bars fa-fw"></i><div id="topbar-title"> Post</div><i id="search-trigger" class="fas fa-search fa-fw"></i> <span id="search-wrapper" class="align-items-center"> <i class="fas fa-search fa-fw"></i> <input class="form-control" id="search-input" type="search" aria-label="search" autocomplete="off" placeholder="Search..."> <i class="fa fa-times-circle fa-fw" id="search-cleaner"></i> </span> <span id="search-cancel" >Cancel</span></div></div><div id="main-wrapper"><div id="main"><div class="row"><div id="post-wrapper" class="col-12 col-lg-11 col-xl-8"><div class="post pl-1 pr-1 pl-sm-2 pr-sm-2 pl-md-4 pr-md-4"><h1 data-toc-skip>Git 기초 (2) - 커밋, 브랜치, merge와 rebase</h1><div class="post-meta text-muted d-flex flex-column"><div> <span class="semi-bold"> Lee JaeYoon </span> <span class="timeago " data-toggle="tooltip" data-placement="bottom" title="Wed, Dec 9, 2026, 10:30 PM +0900" prep="on" > Dec 9 <i class="unloaded">2026-12-09T22:30:00+09:00</i> </span></div><div> <span class="readtime" data-toggle="tooltip" data-placement="bottom" title="3465 words">19 min</span></div></div><div class="post-content"><blockquote><p>글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 <code class="language-plaintext highlighter-rouge">GIT_AUTHOR_DATE</code>, <code class="language-plaintext highlighter-rouge">GIT_COMMITTER_DATE</code> 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다.</p></blockquote><h2 id="저장소와-세-영역">저장소와 세 영역</h2><hr /><blockquote><p>저장소(repository)는 코드와 그 코드의 전체 변경 이력을 담는 공간이다.</p></blockquote><p>저장소는 두 곳에 있다.</p><div class="table-wrapper"><table><thead><tr><th>구분<th>위치<tbody><tr><td>로컬 저장소<td>내 컴퓨터의 <code class="language-plaintext highlighter-rouge">.git</code> 디렉터리<tr><td>원격 저장소(remote)<td>GitHub, 사내 Git 서버 등</table></div><p><code class="language-plaintext highlighter-rouge">git clone</code> 으로 받은 저장소에는 원격 저장소가 <code class="language-plaintext highlighter-rouge">origin</code> 이라는 별칭으로 등록된다. <code class="language-plaintext highlighter-rouge">origin/main</code> 은 “마지막으로 받아 온 시점의 원격 <code class="language-plaintext highlighter-rouge">main</code> 브랜치”를 로컬에 기록해 둔 참조다.</p><p>로컬 안에서는 파일이 세 영역을 거쳐 커밋된다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre><td class="rouge-code"><pre>working tree  --git add--&gt;  staging area(index)  --git commit--&gt;  로컬 저장소
+(작업 중인 파일)              (다음 커밋에 넣을 변경)                 (커밋 이력)
+</pre></table></code></div></div><p>staging area는 변경 사항 중 이번 커밋에 넣을 것만 골라 두는 중간 단계다. <code class="language-plaintext highlighter-rouge">A.txt</code>, <code class="language-plaintext highlighter-rouge">B.txt</code> 를 둘 다 고친 뒤 <code class="language-plaintext highlighter-rouge">A.txt</code> 만 <code class="language-plaintext highlighter-rouge">git add</code> 하면 <code class="language-plaintext highlighter-rouge">git status -s</code> 가 두 파일을 다르게 표시한다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ git add A.txt
+$ git status -s
+M  A.txt
+ M B.txt
+</pre></table></code></div></div><p>왼쪽 칸은 staging area, 오른쪽 칸은 working tree 상태다. 이 상태에서 <code class="language-plaintext highlighter-rouge">git commit</code> 하면 <code class="language-plaintext highlighter-rouge">A.txt</code> 의 변경만 커밋된다.</p><h2 id="커밋">커밋</h2><hr /><blockquote><p>커밋은 특정 시점의 프로젝트 전체를 저장한 스냅샷이고, 자기 바로 앞 커밋(부모)을 가리킨다.</p></blockquote><h3 id="커밋-객체의-내용">커밋 객체의 내용</h3><p><code class="language-plaintext highlighter-rouge">git cat-file -p</code> 로 커밋 객체를 그대로 열어 볼 수 있다. <code class="language-plaintext highlighter-rouge">A</code>, <code class="language-plaintext highlighter-rouge">B</code>, <code class="language-plaintext highlighter-rouge">C</code> 세 커밋을 차례로 만든 뒤 마지막 커밋 <code class="language-plaintext highlighter-rouge">C</code> 를 열면 이렇다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+</pre><td class="rouge-code"><pre>$ git cat-file -p HEAD
+tree 8e81324ec3b9ce788d28b32692a07acc41e22cb1
+parent c546b6b4c0b54740a5dbde52c2bf13d259416e6e
+author me &lt;me@example.com&gt; 1796778000 +0900
+committer me &lt;me@example.com&gt; 1796778000 +0900
+
+C
+</pre></table></code></div></div><div class="table-wrapper"><table><thead><tr><th>필드<th>의미<tbody><tr><td><code class="language-plaintext highlighter-rouge">tree</code><td>이 시점의 전체 파일 구조(스냅샷)를 가리키는 해시<tr><td><code class="language-plaintext highlighter-rouge">parent</code><td>부모 커밋의 해시 (<code class="language-plaintext highlighter-rouge">B</code>)<tr><td><code class="language-plaintext highlighter-rouge">author</code>, <code class="language-plaintext highlighter-rouge">committer</code><td>작성자와 커밋한 사람, 시각<tr><td>마지막 줄<td>커밋 메시지</table></div><p>커밋에 저장되는 것은 “이전 커밋과의 차이(diff)”가 아니라 <code class="language-plaintext highlighter-rouge">tree</code> 가 가리키는 전체 스냅샷이다. diff는 <code class="language-plaintext highlighter-rouge">git show</code> 같은 명령이 부모의 tree와 비교해서 그때그때 계산한다.</p><h3 id="커밋-해시">커밋 해시</h3><p>커밋 해시는 위 객체 내용 전체를 해싱한 값이다(기본은 SHA-1). 객체 내용을 다시 해싱하면 같은 값이 나온다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ git rev-parse HEAD
+1ec79514dae3613f2b8ecc9345ed93ff4685e22e
+$ git cat-file commit HEAD | git hash-object -t commit --stdin
+1ec79514dae3613f2b8ecc9345ed93ff4685e22e
+</pre></table></code></div></div><p>그래서 <code class="language-plaintext highlighter-rouge">tree</code>, <code class="language-plaintext highlighter-rouge">parent</code>, 작성자, 시각, 메시지 중 하나라도 바뀌면 해시가 바뀐다. 해시가 다르면 Git에게는 다른 커밋이다.</p><h3 id="부모를-가리키는-구조">부모를 가리키는 구조</h3><p>커밋은 부모만 알고 자식은 모른다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+</pre><td class="rouge-code"><pre>A &lt;- B &lt;- C
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">C</code> 는 “내 부모는 <code class="language-plaintext highlighter-rouge">B</code>“라는 정보를 갖고 있고, <code class="language-plaintext highlighter-rouge">B</code> 는 “내 부모는 <code class="language-plaintext highlighter-rouge">A</code>“를 갖고 있다. <code class="language-plaintext highlighter-rouge">A</code> 에는 <code class="language-plaintext highlighter-rouge">B</code>, <code class="language-plaintext highlighter-rouge">C</code> 에 대한 정보가 없다. 최신 커밋 하나만 알면 부모를 따라가며 전체 이력을 복원할 수 있다.</p><h2 id="브랜치와-head">브랜치와 HEAD</h2><hr /><blockquote><p>브랜치는 커밋 하나의 해시를 담은 포인터이고, HEAD는 지금 체크아웃한 브랜치를 가리키는 포인터다.</p></blockquote><p>둘 다 <code class="language-plaintext highlighter-rouge">.git</code> 아래의 평범한 텍스트 파일이다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ cat .git/HEAD
+ref: refs/heads/main
+$ cat .git/refs/heads/main
+1ec79514dae3613f2b8ecc9345ed93ff4685e22e
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">main</code> 브랜치 파일에는 커밋 <code class="language-plaintext highlighter-rouge">C</code> 의 해시 한 줄만 들어 있다. <code class="language-plaintext highlighter-rouge">main</code> 의 이력이라는 것은 <code class="language-plaintext highlighter-rouge">C</code> 에서 부모를 따라 <code class="language-plaintext highlighter-rouge">B</code>, <code class="language-plaintext highlighter-rouge">A</code> 로 거슬러 올라간 결과다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+</pre><td class="rouge-code"><pre>HEAD -&gt; main -&gt; C -&gt; B -&gt; A
+</pre></table></code></div></div><p>새 커밋을 만들면 HEAD가 가리키는 브랜치 파일의 해시가 새 커밋으로 바뀐다. 브랜치를 새로 만드는 것도 해시 한 줄짜리 파일을 하나 더 만드는 일이라서, 같은 커밋에서 출발해 서로 독립적으로 커밋을 쌓을 수 있다.</p><h2 id="fetch-pull-push">fetch, pull, push</h2><hr /><blockquote><p>로컬과 원격 저장소 사이에서 커밋을 주고받는 명령은 세 가지다.</p></blockquote><div class="table-wrapper"><table><thead><tr><th>명령<th>동작<tbody><tr><td><code class="language-plaintext highlighter-rouge">fetch</code><td>원격의 새 커밋을 받아 <code class="language-plaintext highlighter-rouge">origin/main</code> 같은 원격 추적 브랜치만 갱신한다. 로컬 브랜치는 그대로다.<tr><td><code class="language-plaintext highlighter-rouge">pull</code><td><code class="language-plaintext highlighter-rouge">fetch</code> 후 받아 온 커밋을 현재 브랜치에 합친다(merge 또는 rebase).<tr><td><code class="language-plaintext highlighter-rouge">push</code><td>로컬 커밋을 원격으로 올리고 원격 브랜치를 갱신한다.</table></div><p>원격 <code class="language-plaintext highlighter-rouge">main</code> 에 커밋 <code class="language-plaintext highlighter-rouge">R1</code> 이 추가된 상태에서 <code class="language-plaintext highlighter-rouge">fetch</code> 만 하면 <code class="language-plaintext highlighter-rouge">origin/main</code> 만 앞으로 간다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+</pre><td class="rouge-code"><pre>$ git fetch
+$ git log --oneline -1 main
+42a070e E
+$ git log --oneline -1 origin/main
+268e4a4 R1
+$ git status -sb
+## main...origin/main [behind 1]
+
+$ git pull
+$ git log --oneline -1 main
+268e4a4 R1
+</pre></table></code></div></div><p>로컬과 원격 양쪽에 서로 다른 커밋이 쌓인 상태(아래 diverge)에서 <code class="language-plaintext highlighter-rouge">pull</code> 할 때는 버전에 따라 동작이 다르다.</p><div class="table-wrapper"><table><thead><tr><th>버전<th>합치는 방식을 설정하지 않았을 때<tbody><tr><td>2.29.2<td>경고(<code class="language-plaintext highlighter-rouge">Pulling without specifying how to reconcile divergent branches is discouraged</code>)만 출력하고 merge 커밋을 만든다.<tr><td>2.45.4<td><code class="language-plaintext highlighter-rouge">fatal: Need to specify how to reconcile divergent branches.</code> 로 거부한다.</table></div><p><code class="language-plaintext highlighter-rouge">git config pull.rebase false</code>(merge), <code class="language-plaintext highlighter-rouge">git config pull.rebase true</code>(rebase), <code class="language-plaintext highlighter-rouge">git config pull.ff only</code>(fast-forward만 허용) 중 하나를 설정하거나, 실행할 때 <code class="language-plaintext highlighter-rouge">--rebase</code>, <code class="language-plaintext highlighter-rouge">--no-rebase</code>, <code class="language-plaintext highlighter-rouge">--ff-only</code> 를 붙이면 된다.</p><h2 id="두-브랜치-합치기">두 브랜치 합치기</h2><hr /><blockquote><p>두 브랜치를 합치는 방법은 fast-forward, merge, squash merge, rebase가 있고, 방법마다 남는 커밋 그래프가 다르다.</p></blockquote><h3 id="diverge">diverge</h3><p><code class="language-plaintext highlighter-rouge">C</code> 에서 <code class="language-plaintext highlighter-rouge">feature</code> 브랜치를 만들어 <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">E</code> 를 커밋하고, <code class="language-plaintext highlighter-rouge">main</code> 에는 <code class="language-plaintext highlighter-rouge">F</code>, <code class="language-plaintext highlighter-rouge">G</code> 를 커밋했다. 공통 조상 <code class="language-plaintext highlighter-rouge">C</code> 이후 양쪽에 각자 커밋이 쌓인 이 상태를 diverge라고 한다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+</pre><td class="rouge-code"><pre>$ git log --oneline --graph --all
+* 9eae1ab E
+* 85a61ee D
+| * 3f5c942 G
+| * b0c4137 F
+|/
+* 1ec7951 C
+* c546b6b B
+* b07e5d3 A
+
+$ git merge-base main feature
+1ec7951 C
+</pre></table></code></div></div><p>이후 예시는 모두 이 상태에서 출발한다.</p><h3 id="merge">merge</h3><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+</pre><td class="rouge-code"><pre>$ git merge feature
+$ git log --oneline --graph
+*   2935946 Merge branch 'feature' into m-test
+|\
+| * 9eae1ab E
+| * 85a61ee D
+* | 3f5c942 G
+* | b0c4137 F
+|/
+* 1ec7951 C
+
+$ git cat-file -p HEAD
+tree 90dde669909a6085055d711973101515954e1a59
+parent 3f5c942dcd40051043c5ab2843016740f1207ea2
+parent 9eae1ab2b6e3cb4565b694b08d1da6904a3b5f73
+...
+</pre></table></code></div></div><p>양쪽을 합친 머지 커밋(<code class="language-plaintext highlighter-rouge">2935946</code>)이 새로 생기고, 이 커밋은 <code class="language-plaintext highlighter-rouge">parent</code> 가 <code class="language-plaintext highlighter-rouge">G</code>, <code class="language-plaintext highlighter-rouge">E</code> 두 개다. 두 갈래의 이력이 그대로 남는다.</p><h3 id="squash-merge">squash merge</h3><p><code class="language-plaintext highlighter-rouge">git merge --squash</code> 는 <code class="language-plaintext highlighter-rouge">feature</code> 의 변경을 working tree와 staging area에만 반영하고 커밋은 만들지 않는다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+</pre><td class="rouge-code"><pre>$ git merge --squash feature
+Squash commit -- not updating HEAD
+Automatic merge went well; stopped before committing as requested
+$ git commit -m "S (D+E)"
+$ git log --oneline --graph
+* a6fa4ae S (D+E)
+* 3f5c942 G
+* b0c4137 F
+* 1ec7951 C
+$ git cat-file -p HEAD | grep parent
+parent 3f5c942dcd40051043c5ab2843016740f1207ea2
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">E</code> 의 변경이 커밋 <code class="language-plaintext highlighter-rouge">S</code> 하나로 합쳐지고, <code class="language-plaintext highlighter-rouge">S</code> 의 부모는 <code class="language-plaintext highlighter-rouge">G</code> 하나뿐이다. <code class="language-plaintext highlighter-rouge">S</code> 는 <code class="language-plaintext highlighter-rouge">feature</code> 브랜치와 연결 정보가 없어서, 그래프만 봐서는 <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">E</code> 에서 왔다는 것을 알 수 없다. GitHub PR의 “Squash and merge”가 이 방식이다.</p><h3 id="rebase">rebase</h3><p><code class="language-plaintext highlighter-rouge">feature</code> 에서 <code class="language-plaintext highlighter-rouge">git rebase main</code> 을 실행하면 <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">E</code> 를 <code class="language-plaintext highlighter-rouge">G</code> 뒤에 다시 쌓는다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+</pre><td class="rouge-code"><pre>before:                     after:
+9eae1ab E                   * 42a070e E
+85a61ee D                   * 46346da D
+                            * 3f5c942 G
+                            * b0c4137 F
+                            * 1ec7951 C
+</pre></table></code></div></div><p>메시지는 그대로 <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">E</code> 인데 해시가 <code class="language-plaintext highlighter-rouge">85a61ee</code> → <code class="language-plaintext highlighter-rouge">46346da</code>, <code class="language-plaintext highlighter-rouge">9eae1ab</code> → <code class="language-plaintext highlighter-rouge">42a070e</code> 로 바뀌었다. 원래 <code class="language-plaintext highlighter-rouge">D</code> 와 새 <code class="language-plaintext highlighter-rouge">D'</code> 의 객체를 비교하면 이유가 보인다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+</pre><td class="rouge-code"><pre>D (원래)
+tree 3ae97ef9eece248729b072e2b9ad91e76a3f310f
+parent 1ec79514dae3613f2b8ecc9345ed93ff4685e22e   &lt;- C
+
+D' (rebase 후)
+tree df22e841e23e89d61874d6a932bcc525c381cd31
+parent 3f5c942dcd40051043c5ab2843016740f1207ea2   &lt;- G
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">parent</code> 가 <code class="language-plaintext highlighter-rouge">C</code> 에서 <code class="language-plaintext highlighter-rouge">G</code> 로 바뀌었고, <code class="language-plaintext highlighter-rouge">tree</code> 도 바뀌었다. 커밋은 전체 스냅샷이라 <code class="language-plaintext highlighter-rouge">D'</code> 의 tree에는 <code class="language-plaintext highlighter-rouge">D</code> 의 변경에 더해 <code class="language-plaintext highlighter-rouge">F</code>, <code class="language-plaintext highlighter-rouge">G</code> 가 추가한 파일까지 들어 있기 때문이다. rebase는 커밋을 옮기는 것이 아니라, 각 커밋의 변경(diff)을 새 부모 위에 다시 적용해서 <strong>새 커밋을 만드는</strong> 작업이다. 관례적으로 이렇게 만들어진 커밋을 <code class="language-plaintext highlighter-rouge">D'</code>, <code class="language-plaintext highlighter-rouge">E'</code> 로 표기한다.</p><p>원래 <code class="language-plaintext highlighter-rouge">D</code>, <code class="language-plaintext highlighter-rouge">E</code> 는 바로 지워지지 않는다. reflog에 남아 있어서 해시로 되돌아갈 수 있다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+</pre><td class="rouge-code"><pre>$ git reflog -4 feature
+42a070e feature@{0}: rebase (finish): refs/heads/feature onto 3f5c942dcd40051043c5ab2843016740f1207ea2
+9eae1ab feature@{1}: commit: E
+85a61ee feature@{2}: commit: D
+1ec7951 feature@{3}: branch: Created from HEAD
+</pre></table></code></div></div><p>어떤 브랜치도 가리키지 않는 커밋의 reflog 항목은 기본 30일(<code class="language-plaintext highlighter-rouge">gc.reflogExpireUnreachable</code>)이 지나면 만료되고, 이후 <code class="language-plaintext highlighter-rouge">git gc</code> 가 객체를 정리한다.</p><h3 id="fast-forward">fast-forward</h3><p>rebase 후의 <code class="language-plaintext highlighter-rouge">feature</code> 는 <code class="language-plaintext highlighter-rouge">main</code> 의 최신 커밋 <code class="language-plaintext highlighter-rouge">G</code> 를 조상으로 갖는다. 이렇게 한쪽이 다른 쪽의 조상이면 merge할 때 합칠 게 없으므로 브랜치 포인터만 앞으로 옮긴다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+</pre><td class="rouge-code"><pre>$ git switch main
+$ git merge feature
+Updating 3f5c942..42a070e
+Fast-forward
+$ git log --oneline -1 main
+42a070e E
+</pre></table></code></div></div><p>머지 커밋 없이 <code class="language-plaintext highlighter-rouge">main</code> 이 <code class="language-plaintext highlighter-rouge">E'</code> 를 가리키게 되고, 이력은 일직선이 된다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+</pre><td class="rouge-code"><pre>main: A -&gt; B -&gt; C -&gt; F -&gt; G -&gt; D' -&gt; E'
+</pre></table></code></div></div><h3 id="세-방식-비교">세 방식 비교</h3><div class="table-wrapper"><table><thead><tr><th>방식<th>새로 생기는 커밋<th>원래 커밋<th>이력 모양<tbody><tr><td>merge<td>부모가 2개인 머지 커밋 1개<td>그대로 남음<td>갈래가 남음<tr><td>squash merge<td>부모가 1개인 커밋 1개<td>대상 브랜치와 연결 없음<td>일직선, 커밋 1개<tr><td>rebase (+ fast-forward)<td>커밋마다 복사본 (<code class="language-plaintext highlighter-rouge">D'</code>, <code class="language-plaintext highlighter-rouge">E'</code>)<td>reflog에만 남음<td>일직선, 커밋 단위 유지</table></div><h2 id="rebase--i">rebase -i</h2><hr /><blockquote><p><code class="language-plaintext highlighter-rouge">git rebase -i</code> 는 rebase 대상 커밋 목록을 에디터로 열어, 커밋마다 유지, 합치기, 메시지 수정, 삭제를 지정하게 한다.</p></blockquote><div class="language-bash highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+</pre><td class="rouge-code"><pre>git rebase <span class="nt">-i</span> HEAD~4    <span class="c"># 최근 4개 커밋</span>
+git rebase <span class="nt">-i</span> develop   <span class="c"># develop에서 분기한 이후의 커밋 전부</span>
+git rebase <span class="nt">-i</span> abc1234   <span class="c"># abc1234 다음 커밋부터</span>
+</pre></table></code></div></div><p>에디터에는 오래된 커밋이 위에 나오고, 위에서부터 순서대로 실행된다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>pick a1 로그인 기능 추가
+pick b2 오타 수정
+pick c3 다시 롤백
+pick d4 진짜 최종
+</pre></table></code></div></div><p>각 줄 맨 앞의 <code class="language-plaintext highlighter-rouge">pick</code> 을 다른 명령으로 바꾼다.</p><div class="table-wrapper"><table><thead><tr><th>명령<th>동작<tbody><tr><td><code class="language-plaintext highlighter-rouge">pick</code><td>그대로 유지<tr><td><code class="language-plaintext highlighter-rouge">reword</code><td>커밋은 유지하고 메시지만 수정<tr><td><code class="language-plaintext highlighter-rouge">edit</code><td>해당 커밋에서 멈춰 내용 수정(<code class="language-plaintext highlighter-rouge">--amend</code>) 가능<tr><td><code class="language-plaintext highlighter-rouge">squash</code><td>바로 위 커밋과 합치고 두 메시지를 합쳐 편집<tr><td><code class="language-plaintext highlighter-rouge">fixup</code><td>바로 위 커밋과 합치고 이 커밋의 메시지는 버림<tr><td><code class="language-plaintext highlighter-rouge">drop</code><td>커밋 삭제</table></div><p>줄을 지우면 그 커밋은 버려지고, 모든 줄을 지우면 rebase가 취소된다.</p><h3 id="fixup으로-커밋-합치기">fixup으로 커밋 합치기</h3><p><code class="language-plaintext highlighter-rouge">W1</code>, <code class="language-plaintext highlighter-rouge">W2</code>, <code class="language-plaintext highlighter-rouge">W3</code> 세 커밋을 하나로 합쳤다. 에디터에서 2, 3번째 줄을 <code class="language-plaintext highlighter-rouge">fixup</code> 으로 바꾼 것과 같다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+</pre><td class="rouge-code"><pre>pick   dfccc9c W1
+fixup  6eb6dc6 W2
+fixup  e24d17b W3
+</pre></table></code></div></div><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+</pre><td class="rouge-code"><pre>$ git log --oneline -2
+76347ef W1
+42a070e E
+$ git show --stat --format='%s' HEAD
+W1
+ W1.txt | 1 +
+ W2.txt | 1 +
+ W3.txt | 1 +
+ 3 files changed, 3 insertions(+)
+</pre></table></code></div></div><p>세 커밋의 변경이 메시지 <code class="language-plaintext highlighter-rouge">W1</code> 인 새 커밋 <code class="language-plaintext highlighter-rouge">76347ef</code> 하나로 합쳐졌다. 브랜치 위에 다시 쌓든(<code class="language-plaintext highlighter-rouge">git rebase main</code>), 자기 커밋끼리 합치든(<code class="language-plaintext highlighter-rouge">rebase -i</code>), 커밋을 새로 만든다는 점은 같아서 둘 다 rebase다.</p><p>에디터가 vi라면 다음만 알면 된다.</p><div class="table-wrapper"><table><thead><tr><th>키<th>동작<tbody><tr><td><code class="language-plaintext highlighter-rouge">i</code><td>입력 모드 진입 (<code class="language-plaintext highlighter-rouge">pick</code> 수정)<tr><td><code class="language-plaintext highlighter-rouge">ESC</code><td>입력 모드 종료<tr><td><code class="language-plaintext highlighter-rouge">:wq</code><td>저장 후 종료, rebase 진행<tr><td><code class="language-plaintext highlighter-rouge">:q!</code><td>저장하지 않고 종료, rebase 취소</table></div><h2 id="merge-방식-고르기">merge 방식 고르기</h2><hr /><blockquote><p>이미 push해서 다른 사람이 받아 간 커밋은 rebase하지 않는다.</p></blockquote><p>rebase는 커밋 해시를 바꾸기 때문에, push한 브랜치를 rebase하면 <code class="language-plaintext highlighter-rouge">git push --force</code> 로 원격 이력을 덮어써야 한다. 같은 브랜치를 받아 둔 사람의 로컬에는 원래 커밋이 남아 있어서, 그 상태로 pull하면 같은 변경이 해시만 다른 커밋으로 두 번 들어온다. <a href="https://git-scm.com/book/ko/v2/Git-%EB%B8%8C%EB%9E%9C%EC%B9%98-Rebase-%ED%95%98%EA%B8%B0">Pro Git의 Rebase 절(git-scm.com)</a>도 로컬에서 정리할 때는 rebase를 써도 되지만 리모트에 push한 커밋은 rebase하지 말라고 정리한다.</p><p>세 방식은 남기고 싶은 정보에 따라 고른다.</p><div class="table-wrapper"><table><thead><tr><th>방식<th>남는 정보<th>적합한 경우<th>주의할 점<tbody><tr><td>merge<td>언제 어떤 브랜치가 합쳐졌는지, 원래 커밋 전부<td>장기 브랜치 간 합류 (release → main, develop → main)<td>브랜치가 많으면 그래프가 얽혀 <code class="language-plaintext highlighter-rouge">git log</code> 를 읽기 어렵다<tr><td>squash merge<td>기능 단위 변경 하나<td>feature → develop, “WIP”, “오타 수정” 같은 커밋이 섞인 PR<td>PR이 크면 커밋 하나가 거대해져 원인 추적이 어렵다<tr><td>rebase<td>일직선 이력 + 커밋 단위<td>push 전 자기 커밋 정리<td>push 후에는 force push가 필요하다</table></div><p>세 방식을 단계별로 섞어 쓰는 조합의 예는 이렇다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+</pre><td class="rouge-code"><pre>1) 로컬: push 전에 rebase -i 로 정리
+   feature/foo:  a -&gt; b -&gt; c -&gt; d   ==(rebase -i)==&gt;   a' -&gt; b'
+
+2) feature -&gt; develop: squash merge
+   develop:  D1 -&gt; D2 -&gt; D3 -&gt; S1 -&gt; S2
+                               |     |
+                      feature/foo   feature/bar
+                      (a'+b')       (x'+y')
+   S1, S2는 부모가 하나인 일반 커밋. develop은 일직선.
+
+3) develop -&gt; main: 일반 merge
+   main:     M1 ------------------------ M2 ----------- M3
+                                        /              /
+   develop:  D1 -&gt; D2 -&gt; D3 -&gt; S1 -&gt; S2 -&gt; S3 -&gt; S4 --+
+   M2(v1.1), M3(v1.2)는 부모가 두 개인 머지 커밋. 릴리스 시점이 남는다.
+</pre></table></code></div></div><h2 id="참고-자료">참고 자료</h2><hr /><ul><li><a href="https://git-scm.com/book/ko/v2/%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0-Git-%EA%B8%B0%EC%B4%88">시작하기 - Git 기초 (git-scm.com/book/ko/v2)</a><li><a href="https://git-scm.com/book/ko/v2/Git-%EB%B8%8C%EB%9E%9C%EC%B9%98-Rebase-%ED%95%98%EA%B8%B0">Git 브랜치 - Rebase 하기 (git-scm.com/book/ko/v2)</a><li><a href="https://git-scm.com/book/ko/v2/Git%EC%9D%98-%EB%82%B4%EB%B6%80-Git-%EA%B0%9C%EC%B2%B4">Git의 내부 - Git 개체 (git-scm.com/book/ko/v2)</a><li><a href="https://git-scm.com/docs/git-rebase">git-rebase (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/git-pull">git-pull (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/git-gc">git-gc (git-scm.com/docs)</a></ul></div><div class="post-tail-wrapper text-muted"><div class="post-meta mb-3"> <i class="far fa-folder-open fa-fw mr-1"></i> <a href='/categories/%EC%A7%80%EC%8B%9D-%EB%8D%94%ED%95%98%EA%B8%B0/'>지식 더하기</a>, <a href='/categories/git-github/'>Git & Github</a></div><div class="post-tags"> <i class="fa fa-tags fa-fw mr-1"></i> <a href="/tags/git/" class="post-tag no-text-decoration" >Git</a></div><div class="post-tail-bottom d-flex justify-content-between align-items-center mt-3 pt-5 pb-2"><div class="license-wrapper"> This post is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> by the author.</div><div class="share-wrapper"> <span class="share-label text-muted mr-1">Share</span> <span class="share-icons"> <a href="https://twitter.com/intent/tweet?text=Git 기초 (2) - 커밋, 브랜치, merge와 rebase - zz9z9&url=https://zz9z9.github.io/posts/git-basic-2/" data-toggle="tooltip" data-placement="top" title="Twitter" target="_blank" rel="noopener" aria-label="Twitter"> <i class="fa-fw fab fa-twitter"></i> </a> <a href="https://www.facebook.com/sharer/sharer.php?title=Git 기초 (2) - 커밋, 브랜치, merge와 rebase - zz9z9&u=https://zz9z9.github.io/posts/git-basic-2/" data-toggle="tooltip" data-placement="top" title="Facebook" target="_blank" rel="noopener" aria-label="Facebook"> <i class="fa-fw fab fa-facebook-square"></i> </a> <a href="https://telegram.me/share?text=Git 기초 (2) - 커밋, 브랜치, merge와 rebase - zz9z9&url=https://zz9z9.github.io/posts/git-basic-2/" data-toggle="tooltip" data-placement="top" title="Telegram" target="_blank" rel="noopener" aria-label="Telegram"> <i class="fa-fw fab fa-telegram"></i> </a> <i class="fa-fw fas fa-link small" onclick="copyLink()" data-toggle="tooltip" data-placement="top" title="Copy link"></i> </span></div></div></div></div></div><div id="panel-wrapper" class="col-xl-3 pl-2 text-muted topbar-down"><div class="access"><div id="access-lastmod" class="post"> <span>Recent Update</span><ul class="post-content pl-0 pb-1 ml-1 mt-2"><li><a href="/posts/aws-regions-and-az/">AWS 리전과 가용 영역</a><li><a href="/posts/aws-vpc/">AWS VPC(Virtual Private Cloud) - 기초 개념</a><li><a href="/posts/mysql-hash-join/">MySQL - Hash Join 알아보기</a><li><a href="/posts/cdc-intro/">CDC(Change Data Capture) 알아보기</a><li><a href="/posts/kafka-connect-intro/">Kafka Connect 알아보기</a></ul></div><div id="access-tags"> <span>Trending Tags</span><div class="d-flex flex-wrap mt-3 mb-1 mr-3"> <a class="post-tag" href="/tags/java/">Java</a> <a class="post-tag" href="/tags/mysql/">MySQL</a> <a class="post-tag" href="/tags/web/">WEB</a> <a class="post-tag" href="/tags/aws/">AWS</a> <a class="post-tag" href="/tags/spring/">Spring</a> <a class="post-tag" href="/tags/kafka/">Kafka</a> <a class="post-tag" href="/tags/git/">Git</a> <a class="post-tag" href="/tags/http/">HTTP</a> <a class="post-tag" href="/tags/infra/">Infra</a> <a class="post-tag" href="/tags/jpa/">JPA</a></div></div></div><script src="https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@1.0.1/dist/bootstrap-toc.min.js"></script><div id="toc-wrapper" class="pl-0 pr-4 mb-5"> <span class="pl-3 pt-2 mb-2">Contents</span><nav id="toc" data-toggle="toc"></nav></div></div></div><div class="row"><div class="col-12 col-lg-11 col-xl-8"><div id="post-extend-wrapper" class="pl-1 pr-1 pl-sm-2 pr-sm-2 pl-md-4 pr-md-4"><div id="related-posts" class="mt-5 mb-2 mb-sm-4"><h3 class="pt-2 mt-1 mb-4 ml-1" data-toc-skip>Further Reading</h3><div class="card-deck mb-4"><div class="card"> <a href="/posts/git-basic-1/"><div class="card-body"> <span class="timeago small" > Dec 9 <i class="unloaded">2026-12-09T22:00:00+09:00</i> </span><h3 class="pt-0 mt-1 mb-3" data-toc-skip>Git 기초 (1) - 형상관리와 Git의 탄생</h3><div class="text-muted small"><p> 형상관리와 버전 관리 형상관리(SCM, Software Configuration Management) : 소프트웨어를 이루는 산출물의 변경을 식별하고 통제하고 기록하는 관리 활동 버전 관리 : 그중 파일 변경 이력을 다루는 부분 형상(configuration)은 특정 시점에 소프트웨어를 이루는 산출물 전체를 말한다. 소스 코드...</p></div></div></a></div><div class="card"> <a href="/posts/git-basic-3/"><div class="card-body"> <span class="timeago small" > Dec 9 <i class="unloaded">2026-12-09T23:00:00+09:00</i> </span><h3 class="pt-0 mt-1 mb-3" data-toc-skip>Git 기초 (3) - .git 안의 객체와 스냅샷</h3><div class="text-muted small"><p> 글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다. Main.java 프로젝트 만들기 실험에 쓸 프로젝트는 src/Main.java 와 README.md 두...</p></div></div></a></div><div class="card"> <a href="/posts/git-init-add-commit/"><div class="card-body"> <span class="timeago small" > Dec 9 <i class="unloaded">2026-12-09T23:00:00+09:00</i> </span><h3 class="pt-0 mt-1 mb-3" data-toc-skip>Git - init, add, commit 흐름 및 스냅샷 살펴보기</h3><div class="text-muted small"><p> 글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다. Main.java 프로젝트 만들기 1 2 3 4 5 $ tree . ├── README.md └── src ...</p></div></div></a></div></div></div><div class="post-navigation d-flex justify-content-between"> <a href="/posts/git-basic-1/" class="btn btn-outline-primary" prompt="Older"><p>Git 기초 (1) - 형상관리와 Git의 탄생</p></a> <a href="/posts/git-basic-3/" class="btn btn-outline-primary" prompt="Newer"><p>Git 기초 (3) - .git 안의 객체와 스냅샷</p></a></div></div></div></div><footer class="d-flex w-100 justify-content-center"><div class="d-flex justify-content-between align-items-center"><div class="footer-left"><p class="mb-0"> © 2026 <a href="https://twitter.com/username">Lee JaeYoon</a>. <span data-toggle="tooltip" data-placement="top" title="Except where otherwise noted, the blog posts on this site are licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) License by the author.">Some rights reserved.</span></p></div><div class="footer-right"><p class="mb-0"> Powered by <a href="https://jekyllrb.com" target="_blank" rel="noopener">Jekyll</a> with <a href="https://github.com/cotes2020/jekyll-theme-chirpy" target="_blank" rel="noopener">Chirpy</a> theme.</p></div></div></footer></div><div id="search-result-wrapper" class="d-flex justify-content-center unloaded"><div class="col-12 col-sm-11 post-content"><div id="search-hints"><h4 class="text-muted mb-4">Trending Tags</h4><a class="post-tag" href="/tags/java/">Java</a> <a class="post-tag" href="/tags/mysql/">MySQL</a> <a class="post-tag" href="/tags/web/">WEB</a> <a class="post-tag" href="/tags/aws/">AWS</a> <a class="post-tag" href="/tags/spring/">Spring</a> <a class="post-tag" href="/tags/kafka/">Kafka</a> <a class="post-tag" href="/tags/git/">Git</a> <a class="post-tag" href="/tags/http/">HTTP</a> <a class="post-tag" href="/tags/infra/">Infra</a> <a class="post-tag" href="/tags/jpa/">JPA</a></div><div id="search-results" class="d-flex flex-wrap justify-content-center text-muted mt-3"></div></div></div></div><div id="mask"></div><a id="back-to-top" href="#" aria-label="back-to-top" class="btn btn-lg btn-box-shadow" role="button"> <i class="fas fa-angle-up"></i> </a> <script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@1.7.3/dest/simple-jekyll-search.min.js"></script> <script> SimpleJekyllSearch({ searchInput: document.getElementById('search-input'), resultsContainer: document.getElementById('search-results'), json: '/assets/js/data/search.json', searchResultTemplate: '<div class="pl-1 pr-1 pl-sm-2 pr-sm-2 pl-lg-4 pr-lg-4 pl-xl-0 pr-xl-0"> <a href="https://zz9z9.github.io{url}">{title}</a><div class="post-meta d-flex flex-column flex-sm-row text-muted mt-1 mb-1"> {categories} {tags}</div><p>{snippet}</p></div>', noResultsText: '<p class="mt-5">Oops! No result founds.</p>', templateMiddleware: function(prop, value, template) { if (prop === 'categories') { if (value === '') { return `${value}`; } else { return `<div class="mr-sm-4"><i class="far fa-folder fa-fw"></i>${value}</div>`; } } if (prop === 'tags') { if (value === '') { return `${value}`; } else { return `<div><i class="fa fa-tag fa-fw"></i>${value}</div>`; } } } }); </script>

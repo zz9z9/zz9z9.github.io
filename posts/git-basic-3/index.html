@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="en-US" mode="light" ><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><meta name="generator" content="Jekyll v4.4.1" /><meta property="og:title" content="Git 기초 (3) - .git 안의 객체와 스냅샷" /><meta property="og:locale" content="en_US" /><meta name="description" content="글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다." /><meta name="twitter:description" property="og:description" content="글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다." /><link rel="canonical" href="https://zz9z9.github.io/posts/git-basic-3/" /><meta property="og:url" content="https://zz9z9.github.io/posts/git-basic-3/" /><meta property="og:site_name" content="zz9z9" /><meta property="og:type" content="article" /><meta property="article:published_time" content="2026-12-09T23:00:00+09:00" /><meta property="article:modified_time" content="2026-12-09T23:00:00+09:00" /><meta name="twitter:card" content="summary" /><meta name="twitter:title" content="Git 기초 (3) - .git 안의 객체와 스냅샷" /><meta name="twitter:site" content="@twitter_username" /> <script type="application/ld+json"> {"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-09T23:00:00+09:00","datePublished":"2026-12-09T23:00:00+09:00","description":"글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다.","headline":"Git 기초 (3) - .git 안의 객체와 스냅샷","mainEntityOfPage":{"@type":"WebPage","@id":"https://zz9z9.github.io/posts/git-basic-3/"},"url":"https://zz9z9.github.io/posts/git-basic-3/"}</script><title>Git 기초 (3) - .git 안의 객체와 스냅샷 | zz9z9</title><link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicons/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicons/favicon-16x16.png"><link rel="manifest" href="/assets/img/favicons/site.webmanifest"><link rel="shortcut icon" href="/assets/img/favicons/favicon.ico"><meta name="apple-mobile-web-app-title" content="zz9z9"><meta name="application-name" content="zz9z9"><meta name="msapplication-TileColor" content="#da532c"><meta name="msapplication-config" content="/assets/img/favicons/browserconfig.xml"><meta name="theme-color" content="#ffffff"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://fonts.gstatic.com"><link rel="preconnect" href="https://www.google-analytics.com" crossorigin="use-credentials"><link rel="dns-prefetch" href="https://www.google-analytics.com"><link rel="preconnect" href="https://www.googletagmanager.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="dns-prefetch" href="https://cdn.jsdelivr.net"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.11.2/css/all.min.css"><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@1.0.1/dist/bootstrap-toc.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/magnific-popup@1.1.0/dist/magnific-popup.min.css"> <script src="https://cdn.jsdelivr.net/npm/jquery@3/dist/jquery.min.js"></script> <script defer src="https://cdn.jsdelivr.net/combine/npm/popper.js@1.15.0,npm/bootstrap@4/dist/js/bootstrap.min.js"></script> <script src="https://cdn.jsdelivr.net/combine/npm/lozad/dist/lozad.min.js,npm/magnific-popup@1/dist/jquery.magnific-popup.min.js"></script> <script defer src="/assets/js/dist/post.min.js"></script> <script defer src="/app.js"></script> <script defer src="https://www.googletagmanager.com/gtag/js?id=G-Q7PWLG5WYT"></script> <script> document.addEventListener("DOMContentLoaded", function(event) { window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-Q7PWLG5WYT'); }); </script><body data-spy="scroll" data-target="#toc" class="sidebar-collapsible sidebar-folded"><div id="sidebar" class="d-flex flex-column align-items-end"><div class="profile-wrapper text-center"><div id="avatar"> <a href="/" alt="avatar" class="mx-auto"> <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Soccerball.svg/1000px-Soccerball.svg.png" alt="avatar" onerror="this.style.display='none'"> </a></div><div class="site-title mt-3"> <a href="/">zz9z9</a></div><div class="site-subtitle font-italic">거창한 계획보다는, 꾸준한 실행을</div></div><ul class="w-100"><li class="nav-item"> <a href="/" class="nav-link"> <i class="fa-fw fas fa-home ml-xl-3 mr-xl-3 unloaded"></i> <span>HOME</span> </a><li class="nav-item"> <a href="/categories/" class="nav-link"> <i class="fa-fw fas fa-stream ml-xl-3 mr-xl-3 unloaded"></i> <span>CATEGORIES</span> </a><li class="nav-item"> <a href="/tags/" class="nav-link"> <i class="fa-fw fas fa-tags ml-xl-3 mr-xl-3 unloaded"></i> <span>TAGS</span> </a><li class="nav-item"> <a href="/archives/" class="nav-link"> <i class="fa-fw fas fa-archive ml-xl-3 mr-xl-3 unloaded"></i> <span>ARCHIVES</span> </a><li class="nav-item"> <a href="/about/" class="nav-link"> <i class="fa-fw fas fa-info ml-xl-3 mr-xl-3 unloaded"></i> <span>ABOUT</span> </a></ul><div class="sidebar-bottom mt-auto d-flex flex-wrap justify-content-center"> <a href="https://github.com/zz9z9" aria-label="github" target="_blank" rel="noopener"> <i class="fab fa-github-alt"></i> </a> <a href="https://twitter.com/twitter_username" aria-label="twitter" target="_blank" rel="noopener"> <i class="fab fa-twitter"></i> </a> <a href=" javascript:location.href = 'mailto:' + ['example','doamin.com'].join('@')" aria-label="email" > <i class="fas fa-envelope"></i> </a> <a href="/feed.xml" aria-label="rss" > <i class="fas fa-rss"></i> </a></div></div><button id="sidebar-toggle" type="button" aria-label="사이드바 열기/닫기" onclick="document.body.classList.toggle('sidebar-folded')"> <i class="fas fa-angle-right"></i> </button><div id="topbar-wrapper" class="row justify-content-center topbar-down"><div id="topbar" class="col-11 d-flex h-100 align-items-center justify-content-between"> <span id="breadcrumb"> <span> <a href="/"> Posts </a> </span> <span>Git 기초 (3) - .git 안의 객체와 스냅샷</span> </span> <i id="sidebar-trigger" class="fas fa-bars fa-fw"></i><div id="topbar-title"> Post</div><i id="search-trigger" class="fas fa-search fa-fw"></i> <span id="search-wrapper" class="align-items-center"> <i class="fas fa-search fa-fw"></i> <input class="form-control" id="search-input" type="search" aria-label="search" autocomplete="off" placeholder="Search..."> <i class="fa fa-times-circle fa-fw" id="search-cleaner"></i> </span> <span id="search-cancel" >Cancel</span></div></div><div id="main-wrapper"><div id="main"><div class="row"><div id="post-wrapper" class="col-12 col-lg-11 col-xl-8"><div class="post pl-1 pr-1 pl-sm-2 pr-sm-2 pl-md-4 pr-md-4"><h1 data-toc-skip>Git 기초 (3) - .git 안의 객체와 스냅샷</h1><div class="post-meta text-muted d-flex flex-column"><div> <span class="semi-bold"> Lee JaeYoon </span> <span class="timeago " data-toggle="tooltip" data-placement="bottom" title="Wed, Dec 9, 2026, 11:00 PM +0900" prep="on" > Dec 9 <i class="unloaded">2026-12-09T23:00:00+09:00</i> </span></div><div> <span class="readtime" data-toggle="tooltip" data-placement="bottom" title="4946 words">27 min</span></div></div><div class="post-content"><blockquote><p>글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 <code class="language-plaintext highlighter-rouge">GIT_AUTHOR_DATE</code>, <code class="language-plaintext highlighter-rouge">GIT_COMMITTER_DATE</code> 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다.</p></blockquote><h2 id="mainjava-프로젝트-만들기">Main.java 프로젝트 만들기</h2><hr /><blockquote><p>실험에 쓸 프로젝트는 <code class="language-plaintext highlighter-rouge">src/Main.java</code> 와 <code class="language-plaintext highlighter-rouge">README.md</code> 두 파일뿐이다.</p></blockquote><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+</pre><td class="rouge-code"><pre>$ tree
+.
+├── README.md
+└── src
+    └── Main.java
+</pre></table></code></div></div><div class="language-java highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+</pre><td class="rouge-code"><pre><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hello World"</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">README.md</code> 에는 <code class="language-plaintext highlighter-rouge"># demo</code> 한 줄만 있다. 이 상태의 디렉터리는 Git과 아무 관계가 없는 평범한 폴더라서 <code class="language-plaintext highlighter-rouge">git status</code> 가 실패한다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre><td class="rouge-code"><pre>$ git status
+fatal: not a git repository (or any of the parent directories): .git
+</pre></table></code></div></div><p>Git은 현재 디렉터리부터 상위로 올라가며 <code class="language-plaintext highlighter-rouge">.git</code> 디렉터리를 찾고, 없으면 저장소가 아니라고 판단한다.</p><h2 id="git-init">git init</h2><hr /><blockquote><p><code class="language-plaintext highlighter-rouge">git init</code> 은 현재 디렉터리에 빈 Git 저장소, 즉 <code class="language-plaintext highlighter-rouge">.git</code> 디렉터리를 만드는 명령이다.</p></blockquote><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+</pre><td class="rouge-code"><pre>$ git init
+Initialized empty Git repository in /tmp/hello/.git/
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint:
+hint: 	git config --global init.defaultBranch &lt;name&gt;
+...
+</pre></table></code></div></div><ul><li>출력의 “empty”대로 저장소는 비어 있다.<ul><li><code class="language-plaintext highlighter-rouge">src/Main.java</code> 와 <code class="language-plaintext highlighter-rouge">README.md</code> 는 그대로이고, <code class="language-plaintext highlighter-rouge">.git</code> 안으로 복사되지도 않는다.</ul><li>첫 브랜치 이름은 <code class="language-plaintext highlighter-rouge">init.defaultBranch</code> 설정을 따르고, 설정이 없으면 <code class="language-plaintext highlighter-rouge">master</code> 를 쓰면서 위 hint를 출력한다.<ul><li>이 글에서는 <code class="language-plaintext highlighter-rouge">git init -b main</code> 으로 <code class="language-plaintext highlighter-rouge">main</code> 을 지정했다.</ul><li>이미 저장소인 디렉터리에서 다시 실행해도 기존 이력을 지우지 않는다(reinitialize).</ul><p><code class="language-plaintext highlighter-rouge">ls -a</code> 로 보면 <code class="language-plaintext highlighter-rouge">.git</code> 하나가 늘었다. 이름이 <code class="language-plaintext highlighter-rouge">.</code> 으로 시작하는 숨김 디렉터리라 <code class="language-plaintext highlighter-rouge">-a</code> 없이는 보이지 않는다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre><td class="rouge-code"><pre>$ ls -a
+.  ..  .git  README.md  src
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">.git</code> 이 곧 <strong>로컬 저장소</strong>다.</p><h2 id="git-init이-만든-git">git init이 만든 .git</h2><hr /><blockquote><p><code class="language-plaintext highlighter-rouge">git init</code> 직후의 <code class="language-plaintext highlighter-rouge">.git</code> 에는 저장소의 뼈대만 있고, 파일 내용을 담는 <code class="language-plaintext highlighter-rouge">objects</code> 디렉터리는 비어 있다.</p></blockquote><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+</pre><td class="rouge-code"><pre>$ tree -a .git
+.git
+├── HEAD              # 현재 브랜치. "ref: refs/heads/main" 한 줄
+├── branches          # 옛 방식의 원격 저장소 단축 이름. 지금은 거의 쓰이지 않는다
+├── config            # 이 저장소의 설정 (git config --local 이 쓰는 파일)
+├── description       # GitWeb에서 쓰는 저장소 설명
+├── hooks             # 커밋, push 등의 시점에 실행할 스크립트
+│   └── *.sample      #   pre-commit.sample 같은 예시 파일 13개만 있다
+├── info
+│   └── exclude       # .gitignore 와 같은 역할이지만 저장소에 올리지 않는 로컬 파일
+├── objects           # 파일 내용, 디렉터리 구조, 커밋이 객체로 저장되는 곳. 지금은 비어 있다
+│   ├── info
+│   └── pack          # 객체를 묶은 packfile이 들어갈 자리
+└── refs
+    ├── heads         # 브랜치. 브랜치마다 커밋 해시 한 줄짜리 파일이 생긴다
+    └── tags          # 태그
+</pre></table></code></div></div><ul><li><code class="language-plaintext highlighter-rouge">HEAD</code> 는 <code class="language-plaintext highlighter-rouge">refs/heads/main</code> 을 가리키지만, 그 파일은 아직 없다.<ul><li>커밋이 하나도 없어서 브랜치가 가리킬 대상이 없기 때문이다.<li>그래서 <code class="language-plaintext highlighter-rouge">git log</code> 는 실패하고, <code class="language-plaintext highlighter-rouge">git status</code> 는 두 파일을 아직 추적하지 않는 파일(untracked)로 보여 준다.</ul></ul><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+</pre><td class="rouge-code"><pre>$ git log
+fatal: your current branch 'main' does not have any commits yet
+
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+	README.md
+	src/
+</pre></table></code></div></div><ul><li><code class="language-plaintext highlighter-rouge">objects</code> 가 비어 있다는 것은 <code class="language-plaintext highlighter-rouge">Main.java</code> 의 내용이 아직 Git 어디에도 없다는 뜻이다.<li>내용은 <code class="language-plaintext highlighter-rouge">git add</code> 와 <code class="language-plaintext highlighter-rouge">git commit</code> 을 거치며 <code class="language-plaintext highlighter-rouge">objects</code> 에 객체로 쌓이고, 그 객체 묶음이 스냅샷이 된다.</ul><h2 id="파일의-상태">파일의 상태</h2><hr /><blockquote><p>Pro Git은 작업 디렉터리의 파일을 Tracked와 Untracked로 나누고, Tracked 파일을 다시 Unmodified, Modified, Staged로 나눈다.</p></blockquote><p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://cdn.jsdelivr.net/gh/zz9z9/zz9z9.github.io@master/assets/img/git-basic-img2.png" alt="Git 파일 상태 변화 흐름: Untracked, Unmodified, Modified, Staged 사이를 git add, git commit, 파일 수정, git rm --cached로 오가는 그림" /></p><div class="table-wrapper"><table><thead><tr><th>상태<th>기준<th><code class="language-plaintext highlighter-rouge">git status --short</code><tbody><tr><td>Untracked<td>index에 경로가 없다<td><code class="language-plaintext highlighter-rouge">??</code><tr><td>Unmodified<td>Tracked. HEAD, index, 작업 디렉터리 내용이 같다<td>표시 안 됨<tr><td>Modified<td>Tracked. 작업 디렉터리 내용이 index와 다르다<td>` M`<tr><td>Staged<td>Tracked. index 내용이 HEAD와 다르다<td><code class="language-plaintext highlighter-rouge">M </code>, 새 파일은 <code class="language-plaintext highlighter-rouge">A </code></table></div><ul><li>이 다섯 이름은 <a href="https://git-scm.com/book/ko/v2/Git%EC%9D%98-%EA%B8%B0%EC%B4%88-%EC%88%98%EC%A0%95%ED%95%98%EA%B3%A0-%EC%A0%80%EC%9E%A5%EC%86%8C%EC%97%90-%EC%A0%80%EC%9E%A5%ED%95%98%EA%B8%B0">Pro Git</a>의 분류다.<ul><li>Git 공식 문서의 <a href="https://git-scm.com/docs/git-status"><code class="language-plaintext highlighter-rouge">git status</code>(git-scm.com/docs)</a> 는 상태 이름 대신 HEAD, index, 작업 디렉터리 중 어디가 서로 다른지로 결과를 나눈다.</ul><li>Tracked와 Untracked를 가르는 기준은 커밋 이력이 아니라 <code class="language-plaintext highlighter-rouge">.git/index</code> 에 경로가 있느냐다.<ul><li><strong><code class="language-plaintext highlighter-rouge">git init</code> 직후에는 <code class="language-plaintext highlighter-rouge">index</code> 파일 자체가 없으므로 모든 파일이 Untracked다.</strong><li><code class="language-plaintext highlighter-rouge">git add</code> 하면 커밋 전이라도 바로 Tracked가 되고, 커밋한 파일도 <code class="language-plaintext highlighter-rouge">git rm --cached</code> 로 index에서 빼면 다시 Untracked가 된다.</ul><li>ignored는 별도 상태가 아니라 Untracked의 한 종류다.<ul><li><a href="https://git-scm.com/docs/gitignore">gitignore 문서</a>는 ignore 대상을 “의도적으로 untracked로 두는 파일”이라고 설명한다.<li><code class="language-plaintext highlighter-rouge">git status --ignored</code> 를 줄 때만 <code class="language-plaintext highlighter-rouge">!!</code> 로 표시된다.</ul></ul><h3 id="git-status-short의-두-칸">git status –short의 두 칸</h3><p>첫 번째 칸(X)은 index의 상태, 두 번째 칸(Y)이 작업 디렉터리의 상태다. 공백은 unmodified, <code class="language-plaintext highlighter-rouge">M</code> 은 modified, <code class="language-plaintext highlighter-rouge">A</code> 는 added, <code class="language-plaintext highlighter-rouge">D</code> 는 deleted를 뜻한다. Untracked 파일은 index에 없으므로 두 칸이 똑같이 <code class="language-plaintext highlighter-rouge">??</code> 다.</p><p><code class="language-plaintext highlighter-rouge">Main.java</code> 를 커밋한 뒤 고치고, <code class="language-plaintext highlighter-rouge">git add</code> 하고, 다시 고치면 표시가 이렇게 바뀐다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+</pre><td class="rouge-code"><pre>$ git status --short
+ M src/Main.java          # 작업 디렉터리 ≠ index        → Modified
+$ git add src/Main.java
+$ git status --short
+M  src/Main.java          # index ≠ HEAD                 → Staged
+$ vi src/Main.java
+$ git status --short
+MM src/Main.java          # 둘 다 다름                    → Staged이면서 Modified
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">MM</code> 상태에서 <code class="language-plaintext highlighter-rouge">git commit</code> 하면 작업 디렉터리의 최신 내용이 아니라 index에 올라간 내용이 커밋된다.</p><p>긴 형식 출력의 제목도 같은 비교에서 나온다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+</pre><td class="rouge-code"><pre>HEAD의 tree  &lt;-- 비교 --&gt;  index  &lt;-- 비교 --&gt;  작업 디렉터리
+   "Changes to be committed"    "Changes not staged for commit"
+                                (index에 아예 없는 파일 → "Untracked files")
+</pre></table></code></div></div><h2 id="mainjava가-스냅샷으로-저장되는-과정">Main.java가 스냅샷으로 저장되는 과정</h2><hr /><blockquote><p><code class="language-plaintext highlighter-rouge">Main.java</code> 와 <code class="language-plaintext highlighter-rouge">README.md</code> 를 커밋하면 <code class="language-plaintext highlighter-rouge">objects</code> 에 blob 2개, tree 2개, commit 1개가 생긴다. 스냅샷이라는 객체가 따로 있는 것이 아니라, commit 하나에서 따라 내려가는 이 다섯 객체를 통틀어 그 시점의 스냅샷이라 부른다.</p></blockquote><p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://cdn.jsdelivr.net/gh/zz9z9/zz9z9.github.io@master/assets/img/git-basic-img3.png" alt="Main.java 첫 커밋의 스냅샷: HEAD와 refs/heads/main, 그리고 refs/tags/v1과 tag 객체가 commit 26a3b9a를 가리키고, commit이 tree 44dfdde, tree가 README.md blob과 src tree, src tree가 Main.java blob을 가리키는 구조. 각 객체를 만든 명령 번호 표시" /></p><h3 id="객체의-종류">객체의 종류</h3><ul><li>Git 객체는 blob, tree, commit, tag 네 종류뿐이다.<li>네 종류 모두 같은 과정으로 저장된다.<ul><li>내용 앞에 <code class="language-plaintext highlighter-rouge">타입 크기\0</code> 머리말을 붙이고, 그 바이트의 SHA-1 값을 이름으로, zlib으로 압축한 바이트를 파일 내용으로 삼는다.</ul></ul><p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="https://cdn.jsdelivr.net/gh/zz9z9/zz9z9.github.io@master/assets/img/git-basic-img4.png" alt="Main.java가 blob 객체로 저장되는 과정: 파일 내용 116바이트에 머리말 blob 116\0을 붙인 125바이트를 SHA-1로 해싱해 객체 이름 0fa2064...를 얻고, zlib으로 압축한 113바이트를 .git/objects/0f/a206413e... 파일에 저장" /></p><p>“머리말을 붙인 바이트”는 파일을 따로 변환한 것이 아니다. 파일은 원래 디스크에 바이트의 나열로 있고, 그 앞에 머리말 바이트를 이어 붙였을 뿐이다. <code class="language-plaintext highlighter-rouge">xxd</code> 로 보면 왼쪽이 각 바이트의 16진수 값, 오른쪽이 같은 바이트를 글자로 보여 준 것이다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ (printf 'blob 116\0'; cat src/Main.java) | xxd | head -3
+00000000: 626c 6f62 2031 3136 0070 7562 6c69 6320  blob 116.public
+00000010: 636c 6173 7320 4d61 696e 207b 0a20 2020  class Main {.
+00000020: 2070 7562 6c69 6320 7374 6174 6963 2076   public static v
+</pre></table></code></div></div><div class="table-wrapper"><table><thead><tr><th>바이트 (16진수)<th>글자<th>부분<tbody><tr><td><code class="language-plaintext highlighter-rouge">62 6c 6f 62</code><td><code class="language-plaintext highlighter-rouge">blob</code><td>타입<tr><td><code class="language-plaintext highlighter-rouge">20</code><td>공백<td>타입과 크기 사이 구분<tr><td><code class="language-plaintext highlighter-rouge">31 31 36</code><td><code class="language-plaintext highlighter-rouge">116</code><td>크기 (숫자를 글자로 적음)<tr><td><code class="language-plaintext highlighter-rouge">00</code><td><code class="language-plaintext highlighter-rouge">\0</code><td>머리말 끝을 표시하는 0바이트<tr><td><code class="language-plaintext highlighter-rouge">70 75 62 ...</code><td><code class="language-plaintext highlighter-rouge">public class Main {...</code><td><code class="language-plaintext highlighter-rouge">Main.java</code> 의 바이트 그대로</table></div><ul><li>머리말 9바이트와 파일 116바이트를 합친 125바이트가 SHA-1의 입력이다.<li><p><code class="language-plaintext highlighter-rouge">{</code> 뒤의 <code class="language-plaintext highlighter-rouge">0a</code> 는 줄바꿈 문자다. 공백이나 줄바꿈 하나만 바뀌어도 바이트가 달라지므로 해시도 달라진다.</p><li>SHA-1은 같은 입력이면 늘 같은 값을, 1바이트만 달라도 전혀 다른 값을 낸다.<ul><li>그래서 내용이 같은 객체는 이름도 같고, 타입이 다르면 내용이 같아도 이름이 다르다.</ul></ul><blockquote><p>객체 파일(<code class="language-plaintext highlighter-rouge">.git/objects/..</code>)은 zlib으로 압축돼 있다. 압축을 풀면 해싱에 쓰인 “머리말 + 내용” 바이트가 그대로 나온다. 타입별로 풀어 본 앞부분은 이렇다.</p></blockquote><div class="table-wrapper"><table><thead><tr><th>타입<th>객체 파일의 압축을 푼 바이트 (앞부분)<th>담는 것<tbody><tr><td>blob<td><code class="language-plaintext highlighter-rouge">blob 116\0public class Main {...</code><td>파일 내용 그대로. 파일 이름은 없다<tr><td>tree<td><code class="language-plaintext highlighter-rouge">tree 67\0100644 README.md\0&lt;20바이트 해시&gt;40000 src\0&lt;20바이트 해시&gt;</code><td>디렉터리 하나. 항목마다 모드, 이름, 가리키는 blob 또는 tree의 해시<tr><td>commit<td><code class="language-plaintext highlighter-rouge">commit 150\0tree 44dfdde...\nauthor me ...\n\nHello World\n</code><td>최상위 tree 해시, 부모 커밋 해시, 작성자, 시각, 메시지<tr><td>tag<td><code class="language-plaintext highlighter-rouge">tag 126\0object 26a3b9a...\ntype commit\ntag v1\n...</code><td>대상 객체 해시와 타입, 태그 이름, 메시지</table></div><p>tag 객체는 <code class="language-plaintext highlighter-rouge">git tag -a</code> 로 만든 annotated tag일 때만 생긴다. <code class="language-plaintext highlighter-rouge">-a</code> 없이 만든 lightweight tag는 <code class="language-plaintext highlighter-rouge">refs/tags/</code> 아래에 커밋 해시 한 줄짜리 파일만 남긴다(문서 기준).</p><h3 id="내용과-타입이-해시를-정한다">내용과 타입이 해시를 정한다</h3><p><code class="language-plaintext highlighter-rouge">hello</code> 한 줄짜리 파일 두 개와 <code class="language-plaintext highlighter-rouge">hello!</code> 파일 하나로 확인하면 이렇다. 내용이 같은 <code class="language-plaintext highlighter-rouge">a.txt</code>, <code class="language-plaintext highlighter-rouge">b.txt</code> 는 같은 해시, 1바이트 다른 <code class="language-plaintext highlighter-rouge">c.txt</code> 는 전혀 다른 해시가 나온다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ git hash-object a.txt b.txt c.txt
+ce013625030ba8dba906f756967f9e9ca394464a    # a.txt: hello
+ce013625030ba8dba906f756967f9e9ca394464a    # b.txt: hello
+4effa19f4f75f846c3229b9dbdbad14eff362f32    # c.txt: hello!
+</pre></table></code></div></div><p>같은 <code class="language-plaintext highlighter-rouge">hello\n</code> 내용에 머리말의 타입만 바꿔 해싱하면 네 값이 모두 다르다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+</pre><td class="rouge-code"><pre>$ for t in blob tree commit tag; do (printf "$t 6\0"; cat a.txt) | sha1sum; done
+ce013625030ba8dba906f756967f9e9ca394464a  -    # blob 6\0hello\n
+149e5b19a5281f340f976d2ba38d4f02d8a6e967  -    # tree 6\0hello\n
+656d88de433ec9f9c5d4ed9b2c643844127a0fb4  -    # commit 6\0hello\n
+57f49ce8d3d3f00202b6d7e56edbb69bc94b7aa8  -    # tag 6\0hello\n
+</pre></table></code></div></div><p>첫 줄의 blob 해시가 <code class="language-plaintext highlighter-rouge">git hash-object a.txt</code> 결과와 같다. <code class="language-plaintext highlighter-rouge">git hash-object</code> 는 이 머리말 붙이기와 SHA-1 계산을 대신 해 주는 명령이다.</p><h3 id="git-add-시점-blob-생성">git add 시점: blob 생성</h3><p><code class="language-plaintext highlighter-rouge">git init</code> 직후 객체는 0개다. <code class="language-plaintext highlighter-rouge">git add</code> 를 하면 그 순간 파일 내용이 blob으로 저장된다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ git add src/Main.java README.md
+$ find .git/objects -type f
+.git/objects/0f/a206413efce9b8fc5fd3eee5708ceddd4d937f
+.git/objects/fc/72a5c1094e203eefcd1c710f060957ebbbaac4
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">index</code> 파일도 이때 처음 생긴다. <code class="language-plaintext highlighter-rouge">git ls-files -s</code> 로 보면 index에는 경로와 blob 해시가 짝지어 있다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+</pre><td class="rouge-code"><pre>$ git ls-files -s
+100644 fc72a5c1094e203eefcd1c710f060957ebbbaac4 0	README.md
+100644 0fa206413efce9b8fc5fd3eee5708ceddd4d937f 0	src/Main.java
+</pre></table></code></div></div><p>커밋 전에 이미 내용은 객체로 들어가 있고, 커밋은 index의 목록으로 tree를 만드는 단계다.</p><h3 id="blob의-내용">blob의 내용</h3><p><code class="language-plaintext highlighter-rouge">git cat-file</code> 로 객체를 열어 보면 파일 내용 그대로다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+</pre><td class="rouge-code"><pre>$ git cat-file -t 0fa2064
+blob
+$ git cat-file -s 0fa2064
+116
+$ git cat-file -p 0fa2064
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello World");
+    }
+}
+</pre></table></code></div></div><p>디스크의 객체 파일은 zlib으로 압축돼 있다. 압축을 풀면 <code class="language-plaintext highlighter-rouge">blob &lt;바이트 수&gt;\0</code> 헤더 뒤에 파일 내용이 붙어 있다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ ls -l .git/objects/0f/a206413efce9b8fc5fd3eee5708ceddd4d937f
+-r--r--r--    1 root     root           113 ...
+$ python3 -c "import zlib,sys;print(repr(zlib.decompress(open(sys.argv[1],'rb').read())))" .git/objects/0f/a206...
+b'blob 116\x00public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello World");\n    }\n}\n'
+</pre></table></code></div></div><p>객체 해시는 이 압축 전 바이트(헤더 + 내용)의 SHA-1이다. 헤더를 직접 붙여 <code class="language-plaintext highlighter-rouge">sha1sum</code> 을 돌려도, <code class="language-plaintext highlighter-rouge">git hash-object</code> 를 돌려도 같은 값이 나온다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ (printf 'blob %d\0' $(wc -c &lt; src/Main.java); cat src/Main.java) | sha1sum
+0fa206413efce9b8fc5fd3eee5708ceddd4d937f  -
+$ git hash-object src/Main.java
+0fa206413efce9b8fc5fd3eee5708ceddd4d937f
+</pre></table></code></div></div><p>blob에는 파일 이름도 경로도 없다. 그래서 내용이 같으면 이름이 달라도 같은 blob이다. <code class="language-plaintext highlighter-rouge">Main.java</code> 를 <code class="language-plaintext highlighter-rouge">Copy.java</code> 로 복사해서 <code class="language-plaintext highlighter-rouge">git add</code> 해도 객체 수는 1개 그대로이고, 두 경로가 같은 blob을 가리킨다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ cp src/Main.java src/Copy.java &amp;&amp; git add src/Copy.java
+$ git ls-files -s
+100644 0fa206413efce9b8fc5fd3eee5708ceddd4d937f 0	src/Copy.java
+100644 0fa206413efce9b8fc5fd3eee5708ceddd4d937f 0	src/Main.java
+</pre></table></code></div></div><h3 id="git-commit-시점-tree와-commit-생성">git commit 시점: tree와 commit 생성</h3><p>커밋하면 객체가 5개가 된다. <code class="language-plaintext highlighter-rouge">git add</code> 때 만든 blob 2개에 tree 2개와 commit 1개가 더해진다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+</pre><td class="rouge-code"><pre>26a3b9afa61091460972ddfd2897973866bfde04 commit
+44dfdde3665a5379a972dd3547589478f3263656 tree     (최상위 디렉터리)
+ba66b0146bd1c3172c5c8a87ffa8571bdb1eb6ad tree     (src 디렉터리)
+fc72a5c1094e203eefcd1c710f060957ebbbaac4 blob     (README.md 내용)
+0fa206413efce9b8fc5fd3eee5708ceddd4d937f blob     (Main.java 내용)
+</pre></table></code></div></div><p>디렉터리마다 tree가 하나씩 생기고, 파일 이름은 tree에 들어간다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+</pre><td class="rouge-code"><pre>$ git cat-file -p HEAD
+tree 44dfdde3665a5379a972dd3547589478f3263656
+author me &lt;me@example.com&gt; 1796821200 +0900
+committer me &lt;me@example.com&gt; 1796821200 +0900
+
+Hello World
+
+$ git cat-file -p HEAD^{tree}
+100644 blob fc72a5c1094e203eefcd1c710f060957ebbbaac4	README.md
+040000 tree ba66b0146bd1c3172c5c8a87ffa8571bdb1eb6ad	src
+
+$ git cat-file -p HEAD:src
+100644 blob 0fa206413efce9b8fc5fd3eee5708ceddd4d937f	Main.java
+</pre></table></code></div></div><p>첫 커밋이라 commit 객체에 <code class="language-plaintext highlighter-rouge">parent</code> 줄이 없다. tree 항목의 <code class="language-plaintext highlighter-rouge">100644</code> 는 일반 파일, <code class="language-plaintext highlighter-rouge">040000</code> 은 하위 디렉터리(tree)다. 실행 파일이면 <code class="language-plaintext highlighter-rouge">100755</code> 가 된다.</p><p>tree 객체도 압축을 풀어 보면 <code class="language-plaintext highlighter-rouge">cat-file -p</code> 출력과 모양이 다르다. 항목마다 <code class="language-plaintext highlighter-rouge">모드 이름\0</code> 뒤에 해시가 16진수 문자열이 아니라 20바이트 이진값으로 들어 있다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+</pre><td class="rouge-code"><pre>b'tree 67\x00100644 README.md\x00\xfcr\xa5\xc1\tN &gt;\xef...40000 src\x00\xbaf\xb0\x14k...'
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">\xfc\x72\xa5\xc1...</code> 가 <code class="language-plaintext highlighter-rouge">fc72a5c1...</code>(README.md blob)이고, 디렉터리 모드는 원본에 앞의 0 없이 <code class="language-plaintext highlighter-rouge">40000</code> 으로 저장된다.</p><p><code class="language-plaintext highlighter-rouge">git init</code> 직후에는 없던 <code class="language-plaintext highlighter-rouge">refs/heads/main</code> 이 이때 생긴다. 브랜치는 이 commit 해시를 적어 둔 파일이다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+</pre><td class="rouge-code"><pre>$ cat .git/HEAD
+ref: refs/heads/main
+$ cat .git/refs/heads/main
+26a3b9afa61091460972ddfd2897973866bfde04
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">objects</code> 밖에서 <code class="language-plaintext highlighter-rouge">git init</code> 직후와 달라진 파일은 이렇다(<code class="language-plaintext highlighter-rouge">hooks</code> 제외).</p><div class="table-wrapper"><table><thead><tr><th>파일<th>생긴 시점<th>내용<tbody><tr><td><code class="language-plaintext highlighter-rouge">index</code><td><code class="language-plaintext highlighter-rouge">git add</code><td>staging area. 경로와 blob 해시 목록<tr><td><code class="language-plaintext highlighter-rouge">refs/heads/main</code><td><code class="language-plaintext highlighter-rouge">git commit</code><td><code class="language-plaintext highlighter-rouge">main</code> 이 가리키는 커밋 해시<tr><td><code class="language-plaintext highlighter-rouge">logs/HEAD</code>, <code class="language-plaintext highlighter-rouge">logs/refs/heads/main</code><td><code class="language-plaintext highlighter-rouge">git commit</code><td>reflog. HEAD와 브랜치가 가리켜 온 커밋 기록<tr><td><code class="language-plaintext highlighter-rouge">COMMIT_EDITMSG</code><td><code class="language-plaintext highlighter-rouge">git commit</code><td>마지막 커밋 메시지</table></div><p><code class="language-plaintext highlighter-rouge">HEAD</code> → <code class="language-plaintext highlighter-rouge">refs/heads/main</code> → commit → tree → blob 순서로 따라가면 커밋 시점의 파일 내용 전체가 나온다. commit이 입구가 되어 따라 내려갈 수 있는 tree와 blob 전체가 스냅샷이다. 절 맨 위 그림이 이 구조다.</p><h2 id="goodbye-world로-바꾸면">Goodbye World로 바꾸면</h2><hr /><blockquote><p><code class="language-plaintext highlighter-rouge">Main.java</code> 한 줄을 고쳐 커밋하면 바뀐 파일의 새 blob과, 그 파일까지 이어지는 tree들, 새 commit이 생긴다. 바뀌지 않은 파일은 기존 blob을 그대로 가리킨다.</p></blockquote><p><code class="language-plaintext highlighter-rouge">"Hello World"</code> 를 <code class="language-plaintext highlighter-rouge">"Goodbye World"</code> 로 바꾸고 커밋하면 객체가 5개에서 9개가 된다. 늘어난 4개는 이렇다.</p><div class="table-wrapper"><table><thead><tr><th>객체<th>해시<th>생긴 이유<tbody><tr><td>blob<td><code class="language-plaintext highlighter-rouge">47067df</code><td><code class="language-plaintext highlighter-rouge">Main.java</code> 의 새 내용<tr><td>tree<td><code class="language-plaintext highlighter-rouge">9b981e0</code><td><code class="language-plaintext highlighter-rouge">src</code> 의 항목(<code class="language-plaintext highlighter-rouge">Main.java</code> 의 blob 해시)이 바뀜<tr><td>tree<td><code class="language-plaintext highlighter-rouge">74e9a91</code><td>최상위의 항목(<code class="language-plaintext highlighter-rouge">src</code> 의 tree 해시)이 바뀜<tr><td>commit<td><code class="language-plaintext highlighter-rouge">935afe2</code><td>새 커밋</table></div><p>해시는 내용으로 정해지므로, 파일 하나가 바뀌면 그 파일부터 최상위까지 경로에 있는 tree가 모두 새 해시를 갖는다. <code class="language-plaintext highlighter-rouge">README.md</code> 는 그대로라서 새 최상위 tree도 기존 blob <code class="language-plaintext highlighter-rouge">fc72a5c</code> 를 가리킨다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+</pre><td class="rouge-code"><pre>$ git cat-file -p HEAD~1^{tree}
+100644 blob fc72a5c1094e203eefcd1c710f060957ebbbaac4	README.md
+040000 tree ba66b0146bd1c3172c5c8a87ffa8571bdb1eb6ad	src
+
+$ git cat-file -p HEAD^{tree}
+100644 blob fc72a5c1094e203eefcd1c710f060957ebbbaac4	README.md
+040000 tree 9b981e004e6e965e563f253a04f7773dbe69e81d	src
+</pre></table></code></div></div><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+</pre><td class="rouge-code"><pre>commit 935afe2 "Goodbye World"          commit 26a3b9a "Hello World"
+  parent ------------------------------&gt;  (parent 없음)
+  tree 74e9a91 (/)                        tree 44dfdde (/)
+    ├── README.md  blob fc72a5c  &lt;--같은 객체--&gt;  ├── README.md  blob fc72a5c
+    └── src  tree 9b981e0                   └── src  tree ba66b01
+          └── Main.java  blob 47067df             └── Main.java  blob 0fa2064
+</pre></table></code></div></div><h3 id="변경-내용은-따로-저장되지-않는다">변경 내용은 따로 저장되지 않는다</h3><p>새 blob <code class="language-plaintext highlighter-rouge">47067df</code> 에는 바뀐 한 줄이 아니라 <code class="language-plaintext highlighter-rouge">Main.java</code> 내용 전체가 들어 있다. 이전 blob <code class="language-plaintext highlighter-rouge">0fa2064</code> 도 그대로 남아 있다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+</pre><td class="rouge-code"><pre>$ git cat-file -p HEAD~1:src/Main.java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello World");
+    }
+}
+$ git cat-file -p HEAD:src/Main.java
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Goodbye World");
+    }
+}
+</pre></table></code></div></div><p>“Hello를 Goodbye로 바꿨다”는 정보는 어느 객체에도 없다. <code class="language-plaintext highlighter-rouge">git diff</code> 는 두 커밋의 tree를 비교해 해시가 다른 항목을 찾고, 그 두 blob의 내용을 그때 비교해서 출력한다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+</pre><td class="rouge-code"><pre>$ git diff-tree -r HEAD~1 HEAD
+:100644 100644 0fa206413efce9b8fc5fd3eee5708ceddd4d937f 47067dfd347705d9a3af48d631a4e085cdefed16 M	src/Main.java
+
+$ git diff HEAD~1 HEAD
+diff --git a/src/Main.java b/src/Main.java
+index 0fa2064..47067df 100644
+--- a/src/Main.java
++++ b/src/Main.java
+@@ -1,5 +1,5 @@
+ public class Main {
+     public static void main(String[] args) {
+-        System.out.println("Hello World");
++        System.out.println("Goodbye World");
+     }
+ }
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">index 0fa2064..47067df</code> 줄이 비교한 두 blob의 해시다. tree에서 해시가 같은 <code class="language-plaintext highlighter-rouge">README.md</code> 는 내용을 열어 보지 않고 건너뛴다.</p><h2 id="매번-파일-전체를-저장하는가">매번 파일 전체를 저장하는가</h2><hr /><blockquote><p>객체 하나하나는 파일 전체를 담지만, packfile로 묶일 때 비슷한 객체끼리는 델타로 압축된다.</p></blockquote><p>지금까지 본 객체는 loose object다. 객체 하나가 파일 하나이고, 각자 zlib으로만 압축돼 있다. 한 줄만 바꿔도 파일 전체가 새로 저장된다.</p><p><code class="language-plaintext highlighter-rouge">git gc</code> 를 돌리면 loose object가 packfile 하나로 묶인다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+</pre><td class="rouge-code"><pre>$ git gc -q
+$ find .git/objects -type f
+.git/objects/info/commit-graph
+.git/objects/info/packs
+.git/objects/pack/pack-e6aa4487....idx
+.git/objects/pack/pack-e6aa4487....pack
+.git/objects/pack/pack-e6aa4487....rev
+</pre></table></code></div></div><p><code class="language-plaintext highlighter-rouge">git verify-pack -v</code> 로 pack 안의 객체를 보면 이렇다.</p><div class="language-plaintext highlighter-rouge"><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+</pre><td class="rouge-code"><pre>$ git verify-pack -v .git/objects/pack/*.idx
+935afe2... commit 200 145 12
+26a3b9a... commit 150 114 157
+fc72a5c... blob   7 16 271
+47067df... blob   118 108 287
+74e9a91... tree   67 77 395
+9b981e0... tree   37 48 472
+44dfdde... tree   67 77 520
+ba66b01... tree   37 48 597
+0fa2064... blob   28 38 645 1 47067dfd347705d9a3af48d631a4e085cdefed16
+non delta: 8 objects
+chain length = 1: 1 object
+</pre></table></code></div></div><div class="table-wrapper"><table><thead><tr><th>열<th>의미<tbody><tr><td>3번째<td>객체 크기 (델타면 델타 데이터 크기)<tr><td>4번째<td>pack 안에서 압축된 크기<tr><td>5번째<td>pack 안의 위치(offset)<tr><td>6, 7번째<td>델타 체인 깊이, 기준(base) 객체 해시</table></div><p>마지막 줄이 델타다. 이전 내용인 <code class="language-plaintext highlighter-rouge">Hello World</code> blob(<code class="language-plaintext highlighter-rouge">0fa2064</code>)이 116바이트 전체가 아니라 새 blob <code class="language-plaintext highlighter-rouge">47067df</code> 기준의 28바이트 델타로 저장됐다. 새 내용인 <code class="language-plaintext highlighter-rouge">Goodbye World</code> blob은 118바이트 전체가 그대로 들어 있다.</p><p>SVN 같은 델타 방식 VCS가 이전 버전에 변경분을 쌓는 것과 방향이 반대다. 이 실험에서는 최신 버전이 온전한 형태로 있고 옛 버전이 그걸 기준으로 복원된다. 어떤 객체를 기준으로 삼을지는 커밋 순서가 아니라 pack을 만들 때 Git이 비슷한 객체를 골라 정한다.</p><p>packfile은 다음 때 만들어진다.</p><ul><li><code class="language-plaintext highlighter-rouge">git gc</code> 를 직접 실행할 때<li>loose object가 <code class="language-plaintext highlighter-rouge">gc.auto</code>(기본 6700개)를 넘어 커밋 등의 끝에 <code class="language-plaintext highlighter-rouge">git gc --auto</code> 가 실제로 돌 때<li><code class="language-plaintext highlighter-rouge">push</code>, <code class="language-plaintext highlighter-rouge">fetch</code>, <code class="language-plaintext highlighter-rouge">clone</code> 으로 객체를 주고받을 때 (전송 자체가 packfile 형식)</ul><p>그래서 Git의 스냅샷은 데이터 모델이고, 델타는 저장 공간을 줄이는 압축 방식이다. 델타로 저장된 객체도 <code class="language-plaintext highlighter-rouge">git cat-file -p 0fa2064</code> 로 열면 전체 내용이 나오고, 해시도 전체 내용 기준 그대로다.</p><h2 id="정리">정리</h2><hr /><blockquote><p>커밋은 “무엇이 바뀌었나”가 아니라 “그 시점에 모든 파일이 어떤 내용이었나”를 객체로 저장한다.</p></blockquote><div class="table-wrapper"><table><thead><tr><th>질문<th>답<tbody><tr><td>스냅샷에 저장되는 것<td>commit → 최상위 tree → 하위 tree → blob으로 이어지는 객체 묶음<tr><td>파일 내용<td>blob에 전체 내용. 이름은 없음<tr><td>파일 이름과 디렉터리 구조<td>tree<tr><td>변경 내용(diff)<td>저장하지 않음. 두 tree와 blob을 비교해 그때 계산<tr><td>안 바뀐 파일<td>같은 blob을 다시 가리킴. 새로 저장하지 않음<tr><td>저장 공간<td>loose object는 zlib 압축, packfile에서는 비슷한 객체끼리 델타 압축</table></div><h2 id="참고-자료">참고 자료</h2><hr /><ul><li><a href="https://git-scm.com/book/ko/v2/Git%EC%9D%98-%EB%82%B4%EB%B6%80-Git-%EA%B0%9C%EC%B2%B4">Git의 내부 - Git 개체 (git-scm.com/book/ko/v2)</a><li><a href="https://git-scm.com/book/ko/v2/Git%EC%9D%98-%EB%82%B4%EB%B6%80-Packfile">Git의 내부 - Packfile (git-scm.com/book/ko/v2)</a><li><a href="https://git-scm.com/book/ko/v2/Git%EC%9D%98-%EB%82%B4%EB%B6%80-Plumbing-%EB%AA%85%EB%A0%B9%EA%B3%BC-Porcelain-%EB%AA%85%EB%A0%B9">Git의 내부 - Plumbing 명령과 Porcelain 명령 (git-scm.com/book/ko/v2)</a><li><a href="https://git-scm.com/docs/git-init">git-init (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/gitrepository-layout">gitrepository-layout (git-scm.com/docs)</a><li><a href="https://git-scm.com/book/ko/v2/Git%EC%9D%98-%EA%B8%B0%EC%B4%88-%EC%88%98%EC%A0%95%ED%95%98%EA%B3%A0-%EC%A0%80%EC%9E%A5%EC%86%8C%EC%97%90-%EC%A0%80%EC%9E%A5%ED%95%98%EA%B8%B0">Git의 기초 - 수정하고 저장소에 저장하기 (git-scm.com/book/ko/v2)</a><li><a href="https://git-scm.com/docs/git-status">git-status (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/gitignore">gitignore (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/git-cat-file">git-cat-file (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/git-verify-pack">git-verify-pack (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/git-gc">git-gc (git-scm.com/docs)</a><li><a href="https://git-scm.com/docs/gitformat-pack">gitformat-pack (git-scm.com/docs)</a></ul></div><div class="post-tail-wrapper text-muted"><div class="post-meta mb-3"> <i class="far fa-folder-open fa-fw mr-1"></i> <a href='/categories/%EC%A7%80%EC%8B%9D-%EB%8D%94%ED%95%98%EA%B8%B0/'>지식 더하기</a>, <a href='/categories/git-github/'>Git & Github</a></div><div class="post-tags"> <i class="fa fa-tags fa-fw mr-1"></i> <a href="/tags/git/" class="post-tag no-text-decoration" >Git</a></div><div class="post-tail-bottom d-flex justify-content-between align-items-center mt-3 pt-5 pb-2"><div class="license-wrapper"> This post is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> by the author.</div><div class="share-wrapper"> <span class="share-label text-muted mr-1">Share</span> <span class="share-icons"> <a href="https://twitter.com/intent/tweet?text=Git 기초 (3) - .git 안의 객체와 스냅샷 - zz9z9&url=https://zz9z9.github.io/posts/git-basic-3/" data-toggle="tooltip" data-placement="top" title="Twitter" target="_blank" rel="noopener" aria-label="Twitter"> <i class="fa-fw fab fa-twitter"></i> </a> <a href="https://www.facebook.com/sharer/sharer.php?title=Git 기초 (3) - .git 안의 객체와 스냅샷 - zz9z9&u=https://zz9z9.github.io/posts/git-basic-3/" data-toggle="tooltip" data-placement="top" title="Facebook" target="_blank" rel="noopener" aria-label="Facebook"> <i class="fa-fw fab fa-facebook-square"></i> </a> <a href="https://telegram.me/share?text=Git 기초 (3) - .git 안의 객체와 스냅샷 - zz9z9&url=https://zz9z9.github.io/posts/git-basic-3/" data-toggle="tooltip" data-placement="top" title="Telegram" target="_blank" rel="noopener" aria-label="Telegram"> <i class="fa-fw fab fa-telegram"></i> </a> <i class="fa-fw fas fa-link small" onclick="copyLink()" data-toggle="tooltip" data-placement="top" title="Copy link"></i> </span></div></div></div></div></div><div id="panel-wrapper" class="col-xl-3 pl-2 text-muted topbar-down"><div class="access"><div id="access-lastmod" class="post"> <span>Recent Update</span><ul class="post-content pl-0 pb-1 ml-1 mt-2"><li><a href="/posts/aws-regions-and-az/">AWS 리전과 가용 영역</a><li><a href="/posts/aws-vpc/">AWS VPC(Virtual Private Cloud) - 기초 개념</a><li><a href="/posts/mysql-hash-join/">MySQL - Hash Join 알아보기</a><li><a href="/posts/cdc-intro/">CDC(Change Data Capture) 알아보기</a><li><a href="/posts/kafka-connect-intro/">Kafka Connect 알아보기</a></ul></div><div id="access-tags"> <span>Trending Tags</span><div class="d-flex flex-wrap mt-3 mb-1 mr-3"> <a class="post-tag" href="/tags/java/">Java</a> <a class="post-tag" href="/tags/mysql/">MySQL</a> <a class="post-tag" href="/tags/web/">WEB</a> <a class="post-tag" href="/tags/aws/">AWS</a> <a class="post-tag" href="/tags/spring/">Spring</a> <a class="post-tag" href="/tags/kafka/">Kafka</a> <a class="post-tag" href="/tags/git/">Git</a> <a class="post-tag" href="/tags/http/">HTTP</a> <a class="post-tag" href="/tags/infra/">Infra</a> <a class="post-tag" href="/tags/jpa/">JPA</a></div></div></div><script src="https://cdn.jsdelivr.net/gh/afeld/bootstrap-toc@1.0.1/dist/bootstrap-toc.min.js"></script><div id="toc-wrapper" class="pl-0 pr-4 mb-5"> <span class="pl-3 pt-2 mb-2">Contents</span><nav id="toc" data-toggle="toc"></nav></div></div></div><div class="row"><div class="col-12 col-lg-11 col-xl-8"><div id="post-extend-wrapper" class="pl-1 pr-1 pl-sm-2 pr-sm-2 pl-md-4 pr-md-4"><div id="related-posts" class="mt-5 mb-2 mb-sm-4"><h3 class="pt-2 mt-1 mb-4 ml-1" data-toc-skip>Further Reading</h3><div class="card-deck mb-4"><div class="card"> <a href="/posts/git-basic-1/"><div class="card-body"> <span class="timeago small" > Dec 9 <i class="unloaded">2026-12-09T22:00:00+09:00</i> </span><h3 class="pt-0 mt-1 mb-3" data-toc-skip>Git 기초 (1) - 형상관리와 Git의 탄생</h3><div class="text-muted small"><p> 형상관리와 버전 관리 형상관리(SCM, Software Configuration Management) : 소프트웨어를 이루는 산출물의 변경을 식별하고 통제하고 기록하는 관리 활동 버전 관리 : 그중 파일 변경 이력을 다루는 부분 형상(configuration)은 특정 시점에 소프트웨어를 이루는 산출물 전체를 말한다. 소스 코드...</p></div></div></a></div><div class="card"> <a href="/posts/git-basic-2/"><div class="card-body"> <span class="timeago small" > Dec 9 <i class="unloaded">2026-12-09T22:30:00+09:00</i> </span><h3 class="pt-0 mt-1 mb-3" data-toc-skip>Git 기초 (2) - 커밋, 브랜치, merge와 rebase</h3><div class="text-muted small"><p> 글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다. 저장소와 세 영역 저장소(repository)는 코드와 그 코드의 전체 변경 이력을 담는 공간이다. ...</p></div></div></a></div><div class="card"> <a href="/posts/git-init-add-commit/"><div class="card-body"> <span class="timeago small" > Dec 9 <i class="unloaded">2026-12-09T23:00:00+09:00</i> </span><h3 class="pt-0 mt-1 mb-3" data-toc-skip>Git - init, add, commit 흐름 및 스냅샷 살펴보기</h3><div class="text-muted small"><p> 글의 명령 출력은 Alpine 3.20 컨테이너의 Git 2.45.4에서 직접 실행한 결과다. 커밋 시각을 GIT_AUTHOR_DATE, GIT_COMMITTER_DATE 로 고정해서 같은 스크립트를 돌리면 같은 해시가 나온다. Main.java 프로젝트 만들기 1 2 3 4 5 $ tree . ├── README.md └── src ...</p></div></div></a></div></div></div><div class="post-navigation d-flex justify-content-between"> <a href="/posts/git-basic-2/" class="btn btn-outline-primary" prompt="Older"><p>Git 기초 (2) - 커밋, 브랜치, merge와 rebase</p></a> <a href="/posts/git-init-add-commit/" class="btn btn-outline-primary" prompt="Newer"><p>Git - init, add, commit 흐름 및 스냅샷 살펴보기</p></a></div></div></div></div><footer class="d-flex w-100 justify-content-center"><div class="d-flex justify-content-between align-items-center"><div class="footer-left"><p class="mb-0"> © 2026 <a href="https://twitter.com/username">Lee JaeYoon</a>. <span data-toggle="tooltip" data-placement="top" title="Except where otherwise noted, the blog posts on this site are licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) License by the author.">Some rights reserved.</span></p></div><div class="footer-right"><p class="mb-0"> Powered by <a href="https://jekyllrb.com" target="_blank" rel="noopener">Jekyll</a> with <a href="https://github.com/cotes2020/jekyll-theme-chirpy" target="_blank" rel="noopener">Chirpy</a> theme.</p></div></div></footer></div><div id="search-result-wrapper" class="d-flex justify-content-center unloaded"><div class="col-12 col-sm-11 post-content"><div id="search-hints"><h4 class="text-muted mb-4">Trending Tags</h4><a class="post-tag" href="/tags/java/">Java</a> <a class="post-tag" href="/tags/mysql/">MySQL</a> <a class="post-tag" href="/tags/web/">WEB</a> <a class="post-tag" href="/tags/aws/">AWS</a> <a class="post-tag" href="/tags/spring/">Spring</a> <a class="post-tag" href="/tags/kafka/">Kafka</a> <a class="post-tag" href="/tags/git/">Git</a> <a class="post-tag" href="/tags/http/">HTTP</a> <a class="post-tag" href="/tags/infra/">Infra</a> <a class="post-tag" href="/tags/jpa/">JPA</a></div><div id="search-results" class="d-flex flex-wrap justify-content-center text-muted mt-3"></div></div></div></div><div id="mask"></div><a id="back-to-top" href="#" aria-label="back-to-top" class="btn btn-lg btn-box-shadow" role="button"> <i class="fas fa-angle-up"></i> </a> <script src="https://cdn.jsdelivr.net/npm/simple-jekyll-search@1.7.3/dest/simple-jekyll-search.min.js"></script> <script> SimpleJekyllSearch({ searchInput: document.getElementById('search-input'), resultsContainer: document.getElementById('search-results'), json: '/assets/js/data/search.json', searchResultTemplate: '<div class="pl-1 pr-1 pl-sm-2 pr-sm-2 pl-lg-4 pr-lg-4 pl-xl-0 pr-xl-0"> <a href="https://zz9z9.github.io{url}">{title}</a><div class="post-meta d-flex flex-column flex-sm-row text-muted mt-1 mb-1"> {categories} {tags}</div><p>{snippet}</p></div>', noResultsText: '<p class="mt-5">Oops! No result founds.</p>', templateMiddleware: function(prop, value, template) { if (prop === 'categories') { if (value === '') { return `${value}`; } else { return `<div class="mr-sm-4"><i class="far fa-folder fa-fw"></i>${value}</div>`; } } if (prop === 'tags') { if (value === '') { return `${value}`; } else { return `<div><i class="fa fa-tag fa-fw"></i>${value}</div>`; } } } }); </script>
