@@ -41,7 +41,8 @@ Git은 현재 디렉터리부터 상위로 올라가며 `.git` 디렉터리를 �
 
 ---
 
-> `git init` 은 현재 디렉터리에 빈 Git 저장소, 즉 `.git` 디렉터리를 만드는 명령이다.
+> `git init` 은 이 디렉터리를 버전 관리 대상으로 삼겠다는 선언이다. <br>
+> 실제로는 현재 디렉터리에 빈 Git 저장소, 즉 `.git` 디렉터리를 만드는 명령이다.
 
 ```
 $ git init
@@ -123,7 +124,8 @@ Untracked files:
 
 ---
 
-> `git add` 는 파일의 현재 내용을 blob 객체로 `objects` 에 저장하고, `.git/index` 에 그 경로와 blob 해시를 적는다.
+> `git add` 는 다음 버전에 넣을 파일과 그 시점의 내용을 고르는 단계다. <br>
+> 실제로는 파일의 현재 내용을 blob 객체로 `objects` 에 저장하고, `.git/index` 에 그 경로와 blob 해시를 적는다.
 
 blob은 파일 내용만 담는 Git 객체다. 파일 이름과 경로는 들어 있지 않다.
 
@@ -160,7 +162,8 @@ Changes to be committed:
 
 ---
 
-> `git commit` 은 index의 목록으로 tree와 commit 객체를 만들어 스냅샷(commit → tree → blob)을 완성하고, 브랜치(`refs/heads/main`)가 그 commit을 가리키게 한다. <br>
+> `git commit` 은 고른 내용을 하나의 버전으로 확정해 이력에 남긴다. <br>
+> 실제로는 index의 목록으로 tree와 commit 객체를 만들어 스냅샷(commit → tree → blob)을 완성하고, 브랜치(`refs/heads/main`)가 그 commit을 가리키게 한다. <br>
 > 즉, 작업 디렉터리의 파일을 다시 읽지 않고 index에 적힌 "경로 → blob 해시" 목록만 가지고 만든다.
 
 ```
