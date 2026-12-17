@@ -1,7 +1,7 @@
 ---
-title: WEB - 풀이 죽은 커넥션을 집는 경우
+title: Web - 풀이 죽은 커넥션을 집는 경우
 date: 2026-10-11 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Infra - 톰캣 구조 살펴보기
 date: 2022-04-07 22:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Infra]
 tags: [Infra]
 ---
 

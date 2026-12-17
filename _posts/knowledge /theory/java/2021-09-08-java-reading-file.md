@@ -1,7 +1,7 @@
 ---
 title: Java - 자바에서 파일 읽어오기
 date: 2021-09-08 00:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

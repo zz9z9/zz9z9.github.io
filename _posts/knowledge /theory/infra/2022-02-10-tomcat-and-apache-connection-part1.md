@@ -1,7 +1,7 @@
 ---
 title: Infra - Tomcat & Apache HTTP Server 연동
 date: 2022-02-10 13:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Infra]
 tags: [인프라]
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Spring - @Transactional 살펴보기 (1) - AOP Proxy
 date: 2025-05-25 00:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Spring]
 tags: [Spring]
 ---
 

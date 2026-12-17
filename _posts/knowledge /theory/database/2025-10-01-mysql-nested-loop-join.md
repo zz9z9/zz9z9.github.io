@@ -1,7 +1,7 @@
 ---
 title: MySQL - Nested-Loop Join 알아보기
 date: 2025-10-01 21:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, MySQL]
 tags: [MySQL]
 ---
 

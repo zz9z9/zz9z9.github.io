@@ -1,7 +1,7 @@
 ---
 title: OS - OS 캐시
 date: 2021-09-16 22:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, OS]
 tags: [OS]
 ---
 

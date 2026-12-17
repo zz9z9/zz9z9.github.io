@@ -1,7 +1,7 @@
 ---
 title: Java - PreparedStatement는 어떻게 SQL Injection을 방어할까 (feat. MySQL)
 date: 2026-06-14 21:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

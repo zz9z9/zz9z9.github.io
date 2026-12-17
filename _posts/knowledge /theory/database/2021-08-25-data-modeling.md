@@ -1,7 +1,7 @@
 ---
 title: MySQL - 데이터 모델링
 date: 2021-08-25 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, MySQL]
 tags: [MySQL]
 ---
 

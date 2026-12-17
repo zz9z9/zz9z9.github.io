@@ -1,7 +1,7 @@
 ---
 title: MySQL - MySQL 실행 계획 (2)
 date: 2021-10-07 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, MySQL]
 tags: [MySQL]
 ---
 

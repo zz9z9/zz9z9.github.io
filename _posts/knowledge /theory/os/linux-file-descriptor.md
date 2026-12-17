@@ -1,7 +1,7 @@
 ---
-title: Linux - File Descriptor란 ?
+title: OS - 리눅스 File Descriptor란 ?
 date: 2025-05-19 20:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, OS]
 tags: [Linux]
 ---
 

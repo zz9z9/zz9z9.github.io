@@ -1,7 +1,7 @@
 ---
-title: 카프카 브로커 장애와 리더 선출
+title: Kafka - 브로커 장애와 리더 선출
 date: 2026-10-22 22:00:00 +0900
-categories: [지식 더하기, 카프카]
+categories: [지식 더하기, Kafka]
 tags: [Kafka]
 published: false
 ---

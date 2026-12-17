@@ -1,7 +1,7 @@
 ---
 title: Java - Thread Pool을 위한 Java Executor Framework
 date: 2021-08-07 00:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

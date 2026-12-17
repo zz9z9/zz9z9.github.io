@@ -1,7 +1,7 @@
 ---
 title: Java - 자바 버전별 특징 살펴보기(JAVA 7~17)
 date: 2021-09-25 22:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

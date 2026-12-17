@@ -1,7 +1,7 @@
 ---
-title: Jenkins 살펴보기
+title: CI/CD - Jenkins 살펴보기
 date: 2025-12-22 22:10:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, CI/CD]
 tags: [Jenkins]
 ---
 

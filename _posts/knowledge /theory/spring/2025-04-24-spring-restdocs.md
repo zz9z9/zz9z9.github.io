@@ -1,7 +1,7 @@
 ---
 title: Spring - Spring Rest Docs란 ?
 date: 2025-04-24 20:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Spring]
 tags: [Spring]
 ---
 

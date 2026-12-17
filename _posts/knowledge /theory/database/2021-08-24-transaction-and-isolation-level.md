@@ -1,7 +1,7 @@
 ---
 title: MySQL - 트랜잭션과 격리 수준
 date: 2021-08-24 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, MySQL]
 tags: [MySQL]
 ---
 

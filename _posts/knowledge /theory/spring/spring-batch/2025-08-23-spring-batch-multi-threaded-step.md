@@ -1,7 +1,7 @@
 ---
-title: Spring Batch - Multi-threaded Step 알아보기
+title: Spring - Spring Batch Multi-threaded Step 알아보기
 date: 2025-08-23 12:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Spring]
 tags: [Spring Batch]
 ---
 

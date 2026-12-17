@@ -1,7 +1,7 @@
 ---
 title: Java - 자바의 메모리 구조와 변수 종류 살펴보기
 date: 2021-08-23 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

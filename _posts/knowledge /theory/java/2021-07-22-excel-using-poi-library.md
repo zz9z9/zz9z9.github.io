@@ -1,7 +1,7 @@
 ---
 title: Java - 자바로 엑셀을 만들기 위한 POI 라이브러리 살펴보기
 date: 2021-07-22 00:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

@@ -1,7 +1,7 @@
 ---
-title: WEB - HTTP Content-Disposition 헤더
+title: Web - HTTP Content-Disposition 헤더
 date: 2025-08-05 21:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

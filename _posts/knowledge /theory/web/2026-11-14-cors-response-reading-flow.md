@@ -1,7 +1,7 @@
 ---
-title: WEB - 브라우저가 서버 응답을 JS에 넘기기까지 ('JS가 응답을 읽는다'의 의미)
+title: Web - 브라우저가 서버 응답을 JS에 넘기기까지 ('JS가 응답을 읽는다'의 의미)
 date: 2026-11-14 21:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

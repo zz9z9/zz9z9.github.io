@@ -1,7 +1,7 @@
 ---
 title: Spring - @Async 살펴보기 (JDK Executor를 곁들인..)
 date: 2026-06-20 15:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Spring]
 tags: [Spring]
 ---
 

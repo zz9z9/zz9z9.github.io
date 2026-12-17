@@ -1,7 +1,7 @@
 ---
 title: MySQL - MySQL 내부 구조 간단히 살펴보기
 date: 2021-10-06 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, MySQL]
 tags: [MySQL]
 ---
 

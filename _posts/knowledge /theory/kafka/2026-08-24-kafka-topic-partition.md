@@ -1,7 +1,7 @@
 ---
 title: Kafka - 토픽과 파티션
 date: 2026-08-24 21:00:00 +0900
-categories: [지식 더하기, 카프카]
+categories: [지식 더하기, Kafka]
 tags: [Kafka]
 ---
 

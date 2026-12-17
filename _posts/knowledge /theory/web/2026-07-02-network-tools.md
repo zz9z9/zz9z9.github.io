@@ -1,7 +1,7 @@
 ---
-title: WEB - TCP vs UDP, 그리고 네트워크 진단 도구들
+title: Web - TCP vs UDP, 그리고 네트워크 진단 도구들
 date: 2026-07-02 21:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

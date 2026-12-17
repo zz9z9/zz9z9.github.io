@@ -1,7 +1,7 @@
 ---
-title: WEB - HTTP 커넥션 풀 살펴보기
+title: Web - HTTP 커넥션 풀 살펴보기
 date: 2026-10-09 01:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

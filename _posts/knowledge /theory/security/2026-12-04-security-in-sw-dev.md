@@ -1,7 +1,7 @@
 ---
 title: Security - 개발 프로세스에 보안 점검 넣기
 date: 2026-12-04 21:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Security]
 tags: [Security, CI]
 published: false
 ---

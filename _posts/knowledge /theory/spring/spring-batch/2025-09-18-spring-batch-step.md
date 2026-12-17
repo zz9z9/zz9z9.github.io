@@ -1,7 +1,7 @@
 ---
-title: Spring Batch - Step 개념
+title: Spring - Spring Batch Step 개념
 date: 2025-09-18 22:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Spring]
 tags: [Spring Batch]
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Java - 자바 힙 메모리 사이즈와 OutOfMemoryError
 date: 2021-07-20 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

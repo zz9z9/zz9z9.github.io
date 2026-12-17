@@ -1,7 +1,7 @@
 ---
-title: WEB - WAF, SNAT, DNAT 등 (서버 이전하면서 헷갈렸던 개념들 정리)
+title: Web - WAF, SNAT, DNAT 등 (서버 이전하면서 헷갈렸던 개념들 정리)
 date: 2026-06-30 21:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

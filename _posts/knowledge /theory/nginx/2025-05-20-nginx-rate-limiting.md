@@ -1,7 +1,7 @@
 ---
-title: WEB - nginx 처리율 제한 살펴보기
+title: nginx - 처리율 제한 살펴보기
 date: 2025-05-20 21:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, nginx]
 tags: [WEB]
 ---
 

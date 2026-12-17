@@ -1,7 +1,7 @@
 ---
-title: 젠킨스 Pipeline 알아보기
+title: CI/CD - 젠킨스 Pipeline 알아보기
 date: 2026-01-26 22:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, CI/CD]
 tags: [Jenkins]
 ---
 

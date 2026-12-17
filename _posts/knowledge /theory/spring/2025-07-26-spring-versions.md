@@ -1,7 +1,7 @@
 ---
 title: Spring - Spring Boot 버전 현황 (25.07.26)
 date: 2025-07-26 00:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Spring]
 tags: [Spring]
 ---
 

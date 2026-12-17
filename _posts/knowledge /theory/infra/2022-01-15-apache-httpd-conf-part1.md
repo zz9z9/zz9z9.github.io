@@ -1,7 +1,7 @@
 ---
 title: Infra - Apache httpd.conf 파일 속성 공부하기(1)
 date: 2022-01-15 13:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Infra]
 tags: [인프라]
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: Java - JDBC 알아보기
 date: 2022-04-19 00:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

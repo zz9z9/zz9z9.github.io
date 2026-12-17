@@ -1,7 +1,7 @@
 ---
 title: MySQL - CHAR vs VARCHAR
 date: 2025-05-29 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, MySQL]
 tags: [MySQL]
 ---
 

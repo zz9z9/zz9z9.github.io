@@ -1,7 +1,7 @@
 ---
-title: WEB - HTTP의 stateless한 특징과 쿠키, 세션
+title: Web - HTTP의 stateless한 특징과 쿠키, 세션
 date: 2021-06-27 00:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

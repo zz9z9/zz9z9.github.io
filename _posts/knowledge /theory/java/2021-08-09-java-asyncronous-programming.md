@@ -1,7 +1,7 @@
 ---
 title: Java - 비동기 프로그래밍을 위한 자바 클래스 살펴보기
 date: 2021-08-09 00:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

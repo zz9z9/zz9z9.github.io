@@ -1,7 +1,7 @@
 ---
 title: Java - 왜 equals()와 hashCode()는 함께 오버라이딩 해야할까 ?
 date: 2021-09-24 22:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

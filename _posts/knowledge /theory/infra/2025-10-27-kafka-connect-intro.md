@@ -1,7 +1,7 @@
 ---
-title: Kafka Connect 알아보기
+title: Infra - Kafka Connect 알아보기
 date: 2025-10-27 22:50:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Infra]
 tags: [Infra]
 ---
 

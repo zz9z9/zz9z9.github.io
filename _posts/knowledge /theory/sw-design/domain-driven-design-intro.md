@@ -1,7 +1,7 @@
 ---
-title: DDD(Domain-Driven-Design) 살펴보기
+title: 설계 - DDD(Domain-Driven-Design) 살펴보기
 date: 2025-11-10 22:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, 설계]
 tags: [설계]
 ---
 

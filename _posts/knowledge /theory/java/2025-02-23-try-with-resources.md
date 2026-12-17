@@ -1,7 +1,7 @@
 ---
 title: Java - try-with-resources 알아보기
 date: 2025-02-23 18:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

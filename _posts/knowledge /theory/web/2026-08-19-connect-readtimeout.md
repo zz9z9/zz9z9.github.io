@@ -1,7 +1,7 @@
 ---
-title: WEB - connectTimeout / readTimeout 은 어디서 세팅되고, 어디서 적용되는가
+title: Web - connectTimeout / readTimeout 은 어디서 세팅되고, 어디서 적용되는가
 date: 2026-08-19 22:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB, Java]
 ---
 

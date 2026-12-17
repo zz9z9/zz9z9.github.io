@@ -1,7 +1,7 @@
 ---
-title: Vue 앱은 어떻게 화면에 그려지는가 - index.html, main.js, App.vue
+title: Frontend - Vue 앱은 어떻게 화면에 그려지는가 - index.html, main.js, App.vue
 date: 2026-09-09 23:00:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Frontend]
 tags: [Frontend, Vue]
 ---
 

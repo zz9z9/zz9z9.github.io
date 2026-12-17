@@ -1,7 +1,7 @@
 ---
-title: 카프카 파티션 로그의 오프셋들 — LEO, HW, LSO
+title: Kafka - 파티션 로그의 오프셋들 — LEO, HW, LSO
 date: 2026-08-11 22:00:00 +0900
-categories: [지식 더하기, 카프카]
+categories: [지식 더하기, Kafka]
 tags: [Kafka]
 ---
 

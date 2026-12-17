@@ -1,7 +1,7 @@
 ---
-title: WEB - HTTP 연결 흐름에 따른 소켓 상태 변화 (TIME_WAIT, CLOSE_WAIT)
+title: Web - HTTP 연결 흐름에 따른 소켓 상태 변화 (TIME_WAIT, CLOSE_WAIT)
 date: 2026-08-15 00:30:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB, TCP]
 ---
 

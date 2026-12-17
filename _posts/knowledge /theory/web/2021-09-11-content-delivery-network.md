@@ -1,7 +1,7 @@
 ---
-title: WEB - CDN(Content Delivery Network)
+title: Web - CDN(Content Delivery Network)
 date: 2021-09-11 00:25:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Web]
 tags: [WEB]
 ---
 

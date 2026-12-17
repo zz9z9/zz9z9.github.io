@@ -1,7 +1,7 @@
 ---
 title: Java - 자바 애플리케이션이 실행되는 과정 살펴보기
 date: 2021-09-27 00:29:00 +0900
-categories: [지식 더하기, 이론]
+categories: [지식 더하기, Java]
 tags: [Java]
 ---
 

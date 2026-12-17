@@ -1,7 +1,7 @@
 ---
-title: 카프카 프로듀서에서 컨슈머까지의 처리 흐름
+title: Kafka - 프로듀서에서 컨슈머까지의 처리 흐름
 date: 2026-08-10 22:00:00 +0900
-categories: [지식 더하기, 카프카]
+categories: [지식 더하기, Kafka]
 tags: [Kafka]
 ---
 
